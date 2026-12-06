@@ -1,0 +1,35 @@
+DESIGN BOOK: ONE-TIME SETUP (about 20 minutes, for Gazal only)
+Mom and her partner never see any of this. They only get an app icon and sign in once.
+
+A. BACKUP (Supabase, free)
+1. Go to supabase.com, tap "Start your project", then "Continue with GitHub" (or use your email).
+2. Create a new project. Name: design-book. Region: Mumbai (South Asia). Save the database password in your password manager. Plan: Free.
+3. Open SQL Editor > New query. Paste everything from supabase-setup.sql and press Run. It should say "Success".
+4. Open Authentication > Sign In / Providers. Turn OFF "Allow new users to sign up". Save.
+5. Open Authentication > Users > Add user > Create new user. Enter Mom's email and a password she'll remember. Tick "Auto Confirm User". Repeat for her partner.
+6. Open the Connect button (or Project Settings > API Keys). Copy the Project URL and the publishable / anon key.
+7. Open config.js in any text editor and paste them between the quotes:
+     supabaseUrl: "https://xxxx.supabase.co",
+     supabaseKey: "the key"
+   The key is meant to be public. Only signed-in people can see any data.
+
+B. THE APP'S HOME (GitHub Pages, free)
+1. Create a GitHub account at github.com/signup.
+2. Tap + > New repository. Name: design-book. Choose Public. Create.
+3. Tap "uploading an existing file". Drag in every file from this folder (including the edited config.js). Tap "Commit changes".
+4. Open Settings > Pages. Source: "Deploy from a branch". Branch: main, folder: / (root). Save.
+5. After a minute or two the app is at https://YOUR-GITHUB-NAME.github.io/design-book/
+
+C. ON MOM'S iPHONE AND iPAD (and the partner's phone)
+1. Open the link in Safari (not Chrome).
+2. Tap the Share button, then "Add to Home Screen", then "Add".
+3. Open Design Book from the new icon and sign in once with the email and password from step A5.
+   Sign in from the icon, not from Safari: the icon keeps its own storage.
+On Android: open the link in Chrome, tap the three dots, then "Install app" or "Add to Home screen".
+
+GOOD TO KNOW
+- Everything saves on the device first, so it works without internet and backs up by itself when online.
+- The cloud button at the top shows when it last backed up and lets her back up now.
+- A free Supabase project pauses after 7 days with nobody using it. Data is kept; you press "Restore" in Supabase. Daily use keeps it awake.
+- Free space: 500 MB of records and 1 GB of photos, roughly a few thousand photos at the app's size.
+- To change the app later, upload the new files to the same GitHub repository. Phones pick it up the next time they open it online.

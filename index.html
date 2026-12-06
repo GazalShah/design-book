@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Design Book">
+<title>Design Book</title>
+<meta name="theme-color" content="#2b2f6b">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+/* VOICE: warm, calm, big and plain; for a non-technical designer.
+   IDEA: a tailor's order book that behaves like a chat, one conversation per client.
+   PICTURE: the working app itself; sketches filled with real fabric photos.
+   COLOUR and TYPE: indigo thread, measuring-tape yellow, white paper; Mukta.
+   LAYOUT: phone-first single column, bottom tabs, full-screen sketch pad. */
+:root{color-scheme:light;--bg:#f4f2ee;--panel:#fff;--ink:#1b1c2e;--mute:#686777;--line:#e2ddd4;--bar:#2b2f6b;--bub:#e6e5fa;--spent:#b3261e;--got:#1d6b3b;--notebg:#fff4d1;--skbg:#d9d6cf;--barink:#fff;--tape:#f2c230;--safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px)}
+@supports (color:light-dark(#000,#fff)){:root{color-scheme:light dark;--notebg:light-dark(#fff4d1,#3a3418);--skbg:light-dark(#d9d6cf,#0c0d1c);--bg:light-dark(#f4f2ee,#13142a);--panel:light-dark(#fff,#1c1e3a);--ink:light-dark(#1b1c2e,#eceaf4);--mute:light-dark(#686777,#a9a8bb);--line:light-dark(#e2ddd4,#2e3156);--bar:light-dark(#2b2f6b,#1c1e3a);--barink:#fff;--tape:#f2c230;--bub:light-dark(#e6e5fa,#2b2e5c);--spent:light-dark(#b3261e,#ff8f86);--got:light-dark(#1d6b3b,#82d9a0)}}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--tape);outline-offset:2px}
+svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.view{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--bg)}
+.view[hidden]{display:none}
+header.top{background:var(--bar);color:var(--barink);padding:calc(10px + var(--safe-t)) 12px 10px;display:flex;align-items:center;gap:10px;min-height:60px}
+header.top h1{font-size:23px;margin:0;font-weight:700;flex:1;line-height:1.1}
+header.top h1 small{display:block;font-size:13px;font-weight:400;opacity:.8}
+.ib{width:44px;height:44px;display:grid;place-items:center;border-radius:22px}
+.ib:active{background:rgba(255,255,255,.15)}
+.tape{height:6px;background:repeating-linear-gradient(90deg,var(--tape) 0 11px,#c99b12 11px 12px)}
+main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.search{margin:12px;display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:0 14px}
+.search input{border:0;background:none;height:44px;flex:1;font-size:16px;outline:0}
+.row{display:flex;align-items:center;gap:12px;padding:10px 14px;width:100%;text-align:left;border-bottom:1px solid var(--line);background:var(--panel)}
+.row:active{background:var(--bub)}
+.av{width:48px;height:48px;border-radius:24px;display:grid;place-items:center;color:#fff;font-weight:700;font-size:20px;flex:none}
+.row .t{flex:1}.row b{display:block;font-weight:500;font-size:18px}.row span{color:var(--mute);font-size:15px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row time{color:var(--mute);font-size:13px;align-self:flex-start;margin-top:4px;white-space:nowrap}
+.empty{padding:40px 24px;text-align:center;color:var(--mute)}
+.empty h2{color:var(--ink);font-size:22px;margin:8px 0}
+.big{display:inline-flex;align-items:center;gap:8px;background:var(--bar);color:#fff;border-radius:28px;padding:0 22px;height:52px;font-size:18px;font-weight:500}
+.big.alt{background:var(--panel);color:var(--ink);border:1px solid var(--line)}
+.fab{position:absolute;right:18px;bottom:calc(86px + var(--safe-b));width:60px;height:60px;border-radius:30px;background:var(--tape);color:#1b1c2e;display:grid;place-items:center;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.fab svg.i{width:30px;height:30px}
+nav.tabs{display:flex;background:var(--panel);border-top:1px solid var(--line);padding-bottom:var(--safe-b)}
+nav.tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 6px;color:var(--mute);font-size:14px;min-height:60px}
+nav.tabs button[aria-selected=true]{color:var(--ink);font-weight:700}
+nav.tabs button[aria-selected=true] svg{stroke:var(--bar)}
+:root[data-theme=dark] nav.tabs button[aria-selected=true] svg{stroke:var(--tape)}
+.note{margin:10px 12px 0;padding:10px 14px;border-radius:12px;background:var(--notebg);font-size:15px}
+.note[hidden]{display:none}
+/* chat */
+#tl{padding:10px 10px 16px;display:flex;flex-direction:column;gap:6px;background:var(--bg)}
+.day{align-self:center;background:var(--panel);color:var(--mute);font-size:13px;padding:2px 12px;border-radius:10px;margin:8px 0;border:1px solid var(--line)}
+.b{align-self:flex-end;max-width:min(80%,460px);background:var(--bub);border-radius:16px 16px 4px 16px;padding:8px 12px 4px;text-align:left}
+.b p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.b time,.card time{display:block;text-align:right;font-size:12px;color:var(--mute)}
+.b.pic{padding:4px 4px 2px}
+.b.pic img{display:block;width:100%;max-width:340px;border-radius:12px;background:#fff}
+.b.pic p{padding:4px 8px 0}.b.pic time{padding:0 8px 2px}
+.card{align-self:center;width:min(92%,420px);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 14px 6px;text-align:left}
+.card .lab{font-size:13px;color:var(--mute);display:block}
+.card.money{border-left:6px solid var(--spent)}.card.money.got{border-left-color:var(--got)}
+.card.money b{font-size:24px;color:var(--spent)}.card.money.got b{color:var(--got)}
+.card.money span.w{display:block}
+.card .rc{width:64px;height:64px;object-fit:cover;border-radius:8px;float:right;margin-left:8px}
+.card dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:2px 12px;margin:6px 0}
+.card dl div{display:flex;justify-content:space-between;border-bottom:1px dotted var(--line)}
+.card dt{color:var(--mute);font-size:15px}.card dd{margin:0;font-weight:500;white-space:nowrap}
+.composer{background:var(--panel);border-top:1px solid var(--line);padding:8px 8px calc(8px + var(--safe-b))}
+.tools{display:flex;gap:4px;overflow-x:auto;padding-bottom:6px}
+.tools button{display:flex;flex-direction:column;align-items:center;gap:0;min-width:64px;padding:4px 6px;border-radius:12px;font-size:13px;color:var(--mute)}
+.tools button:active{background:var(--bub)}
+.tools svg.i{color:var(--bar);width:26px;height:26px}
+:root[data-theme=dark] .tools svg.i{color:var(--tape)}
+.msg{display:flex;gap:8px;align-items:flex-end}
+.msg textarea{flex:1;resize:none;border:1px solid var(--line);background:var(--bg);border-radius:22px;padding:10px 16px;font-size:16px;max-height:120px;min-height:44px;outline:0}
+.send{width:48px;height:48px;border-radius:24px;background:var(--bar);color:#fff;display:grid;place-items:center;flex:none}
+/* money & fabrics */
+.sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:12px}
+.sum div{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.sum span{font-size:13px;color:var(--mute);display:block}.sum b{font-size:clamp(17px,5vw,24px);white-space:nowrap}
+.seg{display:flex;margin:12px 12px 0;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:3px}
+.seg button{flex:1;height:40px;border-radius:19px;font-weight:500;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--bar);color:#fff}
+.mrow .t span.n{white-space:nowrap}
+.amt{text-align:right;white-space:nowrap;font-weight:500}
+.pos{color:var(--got)}.neg{color:var(--spent)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;padding:14px 12px 24px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;padding:12px}
+.fc{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;text-align:left}
+.fc img{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:var(--bub)}
+.fc div{padding:6px 10px}.fc b{display:block;font-weight:500}.fc span{color:var(--mute);font-size:14px}
+/* sheets */
+#sheet{position:fixed;inset:0;background:rgba(10,10,25,.45);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+#sheet[hidden]{display:none}
+#sheet .box{background:var(--panel);width:min(100%,560px);max-height:92dvh;overflow-y:auto;border-radius:20px 20px 0 0;padding:18px 18px calc(18px + var(--safe-b))}
+#sheet h2{margin:0 0 12px;font-size:21px}
+label.f{display:block;margin:10px 0}
+label.f span{display:block;font-size:15px;color:var(--mute);margin-bottom:4px}
+label.f input,label.f select,label.f textarea{width:100%;height:48px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--bg);font-size:16px}
+label.f textarea{height:80px;padding:10px 12px}
+.mgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+@media(min-width:520px){.mgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.sact{display:flex;gap:10px;margin-top:16px}.sact .big{flex:1;justify-content:center}
+.list button{display:flex;align-items:center;gap:12px;width:100%;height:56px;padding:0 6px;font-size:18px;border-bottom:1px solid var(--line);text-align:left}
+.list button.danger{color:var(--spent)}
+.guide{margin:0;padding-left:22px}.guide li{margin:0 0 12px}.guide b{font-weight:700}
+.prev{display:block;max-width:100%;max-height:240px;border-radius:12px;margin:6px auto}
+/* viewer */
+#viewer{position:fixed;inset:0;background:#000;z-index:25;display:flex;align-items:center;justify-content:center}
+#viewer[hidden]{display:none}
+#viewer img{max-width:100%;max-height:100%;object-fit:contain}
+#viewer .ib{position:absolute;top:calc(8px + var(--safe-t));right:8px;color:#fff;background:rgba(0,0,0,.4)}
+/* sketch */
+#sk{z-index:30;background:var(--skbg)}
+#skStage{flex:1;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:8px}
+#skView{background:#fff;touch-action:none;box-shadow:0 2px 10px rgba(0,0,0,.25);border-radius:4px}
+.skbar{background:var(--panel);border-top:1px solid var(--line);padding:6px 8px calc(6px + var(--safe-b))}
+.skbar .seg{margin:0 0 6px}
+.strip{display:flex;gap:8px;overflow-x:auto;align-items:center;padding:4px 2px;min-height:56px}
+.sw{width:44px;height:44px;border-radius:22px;flex:none;border:2px solid var(--line);background-size:cover;background-position:center}
+.sw[aria-pressed=true]{border:3px solid var(--tape);box-shadow:0 0 0 2px var(--bar)}
+.sw.clear{background:repeating-linear-gradient(45deg,#fff 0 6px,#ddd 6px 12px)}
+.pill{height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);white-space:nowrap;flex:none;font-size:15px}
+.pill[aria-pressed=true]{background:var(--bar);color:#fff;border-color:var(--bar)}
+.strip input[type=range]{width:120px;flex:none}
+.hint{font-size:14px;color:var(--mute);padding:0 4px}
+#toast{position:fixed;left:50%;bottom:calc(150px + var(--safe-b));transform:translateX(-50%);background:#1b1c2e;color:#fff;padding:10px 16px;border-radius:22px;z-index:40;display:flex;gap:14px;align-items:center;max-width:92vw;font-size:15px;box-shadow:0 4px 16px rgba(0,0,0,.3)}
+#toast[hidden]{display:none}#toast button{color:var(--tape);font-weight:700}
+@media(prefers-reduced-motion:no-preference){.b,.card{animation:pop .18s ease-out}@keyframes pop{from{opacity:0;transform:translateY(6px)}}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></symbol>
+<symbol id="i-spool" viewBox="0 0 24 24"><path d="M6 3h12M6 21h12M8 3v18M16 3v18"/><path d="M8 7l8 2M8 11l8 2M8 15l8 2"/></symbol>
+<symbol id="i-rupee" viewBox="0 0 24 24"><path d="M6 4h12M6 9h12M9 4c6 0 6 10 0 10H7l9 7"/></symbol>
+<symbol id="i-cam" viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v12H3z"/><circle cx="12" cy="13" r="4"/></symbol>
+<symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20l1-5L16 4l4 4L9 19z"/><path d="M14 6l4 4"/></symbol>
+<symbol id="i-tape" viewBox="0 0 24 24"><circle cx="10" cy="11" r="7"/><circle cx="10" cy="11" r="2"/><path d="M10 18h11v-4"/></symbol>
+<symbol id="i-rcpt" viewBox="0 0 24 24"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/></symbol>
+<symbol id="i-send" viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-2-7z"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 7L4 12l5 5"/><path d="M4 12h10a6 6 0 010 12"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
+<symbol id="i-more" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></symbol>
+<symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18h10a4 4 0 00.5-8 6 6 0 00-11.5 1.5A3.3 3.3 0 007 18z"/></symbol>
+<symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 015 .5c0 2-2.5 2-2.5 4"/><path d="M12 17.5v.01"/></symbol>
+</svg>
+
+<!-- Sign in (only when backup is set up and this device has never signed in) -->
+<section class="view" id="vLogin" hidden>
+  <header class="top"><h1>Design Book<small>Sign in once on this device</small></h1></header>
+  <div class="tape"></div>
+  <main><form id="loginF" style="padding:20px;max-width:440px;margin:0 auto">
+    <p>Use the email and password you were given. You only do this once on each iPhone or iPad.</p>
+    <label class="f"><span>Email</span><input name="email" type="email" autocomplete="username" autocapitalize="off" required></label>
+    <label class="f"><span>Password</span><input name="pw" type="password" autocomplete="current-password" required></label>
+    <p class="hint" id="loginMsg"></p>
+    <div class="sact"><button class="big">Sign in</button></div>
+  </form></main>
+</section>
+
+<!-- Home: clients / fabrics / money -->
+<section class="view" id="vHome">
+  <header class="top"><h1 id="homeTitle">Design Book<small id="homeSub">Clients</small></h1><button class="ib" id="cloud" aria-label="Backup and sign-in"><svg class="i"><use href="#i-cloud"/></svg></button><button class="ib" id="help" aria-label="How to use"><svg class="i"><use href="#i-help"/></svg></button></header>
+  <div class="tape"></div>
+  <p class="note" id="status" hidden></p>
+  <main id="homeMain"></main>
+  <button class="fab" id="fab" aria-label="Add"><svg class="i"><use href="#i-plus"/></svg></button>
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-tab="clients" aria-selected="true"><svg class="i"><use href="#i-user"/></svg>Clients</button>
+    <button role="tab" data-tab="fabrics" aria-selected="false"><svg class="i"><use href="#i-spool"/></svg>Fabrics</button>
+    <button role="tab" data-tab="money" aria-selected="false"><svg class="i"><use href="#i-rupee"/></svg>Money</button>
+  </nav>
+</section>
+
+<!-- One client's chat -->
+<section class="view" id="vChat" hidden>
+  <header class="top">
+    <button class="ib" id="chatBack" aria-label="Back"><svg class="i"><use href="#i-back"/></svg></button>
+    <div class="av" id="chatAv"></div>
+    <h1 id="chatName"></h1>
+    <button class="ib" id="chatMore" aria-label="Client options"><svg class="i"><use href="#i-more"/></svg></button>
+  </header>
+  <main id="chatMain"><div id="tl"></div></main>
+  <div class="composer">
+    <div class="tools">
+      <button id="tPhoto"><svg class="i"><use href="#i-cam"/></svg>Photo</button>
+      <button id="tSketch"><svg class="i"><use href="#i-pen"/></svg>Draw</button>
+      <button id="tMeas"><svg class="i"><use href="#i-tape"/></svg>Sizes</button>
+      <button id="tReceipt"><svg class="i"><use href="#i-rcpt"/></svg>Receipt</button>
+      <button id="tMoney"><svg class="i"><use href="#i-rupee"/></svg>Money</button>
+    </div>
+    <div class="msg">
+      <textarea id="msg" rows="1" placeholder="Type a note, or &quot;lace 450&quot;" aria-label="Message"></textarea>
+      <button class="send" id="msgSend" aria-label="Send"><svg class="i"><use href="#i-send"/></svg></button>
+    </div>
+  </div>
+</section>
+
+<!-- Sketch pad -->
+<section class="view" id="sk" hidden>
+  <header class="top">
+    <button class="ib" id="skClose" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button>
+    <h1 id="skTitle">Sketch</h1>
+    <button class="ib" id="skUndo" aria-label="Undo"><svg class="i"><use href="#i-undo"/></svg></button>
+    <button class="ib" id="skSave" aria-label="Save"><svg class="i"><use href="#i-check"/></svg></button>
+  </header>
+  <div id="skStage"><canvas id="skView"></canvas></div>
+  <div class="skbar">
+    <div class="seg" role="group" aria-label="Tool">
+      <button data-tool="pen" aria-pressed="true">Draw</button>
+      <button data-tool="eraser" aria-pressed="false">Erase</button>
+      <button data-tool="fill" aria-pressed="false">Fill with fabric</button>
+    </div>
+    <div class="strip" id="skOpts"></div>
+  </div>
+</section>
+
+<div id="viewer" hidden><img alt=""><button class="ib" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div>
+<div id="sheet" hidden><div class="box" role="dialog" aria-modal="true"></div></div>
+<div id="toast" hidden><span></span><button></button></div>
+
+<script src="config.js"></script>
+<script src="supabase.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const rs=n=>'₹'+Math.round(Number(n)||0).toLocaleString('en-IN');
+const icon=n=>`<svg class="i"><use href="#i-${n}"/></svg>`;
+const COLORS=['#3d5a80','#b5485a','#2a7f62','#8a5a9e','#c0702f','#4b6b8a','#7a6a2f','#a33f7f'];
+const avColor=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;return COLORS[h%COLORS.length]};
+const initial=s=>(String(s||'?').trim()[0]||'?').toUpperCase();
+const GARMENTS={Blouse:['Bust','Waist','Shoulder','Armhole','Sleeve length','Sleeve round','Front neck','Back neck','Blouse length'],Kurta:['Bust','Waist','Hip','Shoulder','Armhole','Sleeve length','Sleeve round','Front neck','Back neck','Kurta length'],'Salwar / Pant':['Waist','Hip','Thigh','Knee','Bottom round','Length'],Lehenga:['Waist','Hip','Length','Flare'],Other:['Bust','Waist','Hip','Shoulder','Length']};
+
+const S={clients:{},entries:{},fabrics:{},tab:'clients',cur:null,q:'',period:'month',loaded:0};
+const CFG=window.DESIGN_BOOK_CONFIG||{};const CLOUD=!!(CFG.supabaseUrl&&CFG.supabaseKey);
+let sb=null,idb=null;
+const urlc=new Map();
+const BLANK='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+
+/* ---------- local store (IndexedDB) ---------- */
+const req=q=>new Promise((res,rej)=>{q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)});
+const iget=(st,k)=>req(idb.transaction(st).objectStore(st).get(k));
+const iput=(st,k,v)=>req(idb.transaction(st,'readwrite').objectStore(st).put(v,k));
+const iall=st=>new Promise((res,rej)=>{const out=[],q=idb.transaction(st).objectStore(st).openCursor();q.onsuccess=()=>{const c=q.result;if(c){out.push([c.key,c.value]);c.continue()}else res(out)};q.onerror=()=>rej(q.error)});
+function idbOpen(){return new Promise((res,rej)=>{const q=indexedDB.open('designbook',1);q.onupgradeneeded=()=>{const d=q.result;for(const n of ['items','blobs','meta'])d.createObjectStore(n)};q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}
+const COLS=['clients','entries','fabrics'];
+async function save(col,id,body,deleted){
+  const rec={col,id,data:body,mod:Date.now(),deleted:!!deleted,dirty:true};
+  try{await iput('items',col+'/'+id,rec)}catch(_){toast('Could not save on this device. Is storage full?')}
+  syncSoon();
+}
+function put(col,id,data){
+  const body=Object.assign({},data);delete body.id;
+  S[col]={...S[col],[id]:{...body,id}};render();
+  return save(col,id,body,false);
+}
+function del(col,id){
+  const m={...S[col]};const old=m[id];delete m[id];S[col]=m;render();
+  save(col,id,old?Object.assign({},old,{id:undefined}):{},true);
+}
+/* photos: kept on the device, copied to the backup */
+const A=e=>e&&e.assetId?` data-asset="${esc(e.assetId)}" src="${esc(urlc.get(e.assetId)||BLANK)}"`:` src="${BLANK}"`;
+async function getBlob(id){
+  let v=null;try{v=await iget('blobs',id)}catch(_){}
+  if(v&&v.blob)return v.blob;
+  if(!sb)throw new Error('missing');
+  const {data,error}=await sb.storage.from('photos').download(id+'.jpg');if(error||!data)throw error||new Error('missing');
+  try{await iput('blobs',id,{blob:data,up:true})}catch(_){}
+  return data;
+}
+async function getUrl(id){if(urlc.has(id))return urlc.get(id);const u=URL.createObjectURL(await getBlob(id));urlc.set(id,u);return u}
+function hydrate(root){
+  (root||document).querySelectorAll('img[data-asset]').forEach(im=>{const id=im.dataset.asset;if(urlc.has(id)){im.src=urlc.get(id);return}getUrl(id).then(u=>{im.src=u}).catch(()=>{})});
+  (root||document).querySelectorAll('[data-bgasset]').forEach(el=>{getUrl(el.dataset.bgasset).then(u=>{el.style.backgroundImage=`url("${u}")`}).catch(()=>{})});
+}
+async function upload(blob){
+  const id=uid();urlc.set(id,URL.createObjectURL(blob));
+  try{await iput('blobs',id,{blob,up:false})}catch(_){toast('Could not keep this photo on the device')}
+  syncSoon();return{assetId:id};
+}
+const blobOf=e=>getBlob(e.assetId);
+
+/* ---------- backup and sharing (Supabase) ---------- */
+let syncing=false,again=false,syncT=0,lastOk=0,syncErr='';
+function syncSoon(){clearTimeout(syncT);syncT=setTimeout(sync,1500)}
+async function pending(){let n=0;try{for(const [,v] of await iall('items'))if(v.dirty)n++;for(const [,v] of await iall('blobs'))if(!v.up)n++}catch(_){}return n}
+async function sync(){
+  if(!sb||!signedIn)return;
+  if(!navigator.onLine){syncErr='offline';showSync();return}
+  if(syncing){again=true;return}
+  syncing=true;
+  try{
+    for(const [k,v] of await iall('blobs')){
+      if(v.up)continue;
+      const {error}=await sb.storage.from('photos').upload(k+'.jpg',v.blob,{upsert:true,contentType:'image/jpeg'});
+      if(error)throw error;
+      v.up=true;await iput('blobs',k,v);
+    }
+    const dirty=(await iall('items')).filter(([,v])=>v.dirty);
+    for(let i=0;i<dirty.length;i+=200){
+      const part=dirty.slice(i,i+200);
+      const {error}=await sb.from('items').upsert(part.map(([k,v])=>({key:k,col:v.col,data:v.data,mod:v.mod,deleted:v.deleted})));
+      if(error)throw error;
+      for(const [k,v] of part){const cur=await iget('items',k);if(cur&&cur.mod===v.mod){cur.dirty=false;await iput('items',k,cur)}}
+    }
+    const saved=await iget('meta','cursor');let cur=saved?new Date(new Date(saved).getTime()-120000).toISOString():'1970-01-01T00:00:00Z',changed=false,top=saved||cur;
+    for(;;){
+      const {data,error}=await sb.from('items').select('key,col,data,mod,deleted,server_at').gt('server_at',cur).order('server_at').limit(500);
+      if(error)throw error;
+      for(const r of data){
+        cur=r.server_at;if(r.server_at>top)top=r.server_at;
+        if(!COLS.includes(r.col))continue;
+        const loc=await iget('items',r.key);
+        if(loc&&loc.mod>=Number(r.mod))continue;
+        const id=r.key.slice(r.col.length+1);
+        await iput('items',r.key,{col:r.col,id,data:r.data||{},mod:Number(r.mod),deleted:!!r.deleted,dirty:false});
+        const m={...S[r.col]};if(r.deleted)delete m[id];else m[id]={...(r.data||{}),id};S[r.col]=m;changed=true;
+      }
+      if(data.length<500)break;
+    }
+    await iput('meta','cursor',top);
+    lastOk=Date.now();syncErr='';
+    if(changed)render();
+  }catch(e){syncErr=(e&&e.message)||'error';if(/jwt|auth|token/i.test(syncErr))syncErr='signin'}
+  syncing=false;showSync();
+  if(again){again=false;syncSoon()}
+}
+let signedIn=false;
+async function showSync(){
+  if(!CLOUD){setStatus('');return}
+  const n=await pending();
+  if(syncErr==='signin')setStatus('Please sign in again to keep backing up. Tap the cloud button.');
+  else if(syncErr&&n)setStatus(syncErr==='offline'?`No internet. ${n} change${n>1?'s':''} will back up when you are online.`:`Not backed up yet. ${n} change${n>1?'s':''} waiting. Will try again.`);
+  else setStatus('');
+}
+function cloudSheet(){
+  if(!CLOUD){sheet(`<h2>Backup is not set up yet</h2><p>Right now your work is saved on this device only. When backup is set up, everything is copied safely online and shows on your iPhone, iPad and your partner's phone.</p><div class="sact"><button class="big" data-x>OK</button></div>`,b=>b.querySelector('[data-x]').onclick=closeSheet);return}
+  pending().then(n=>{
+    const when=lastOk?`Last backed up at ${hm(lastOk)}.`:'Not backed up yet on this device.';
+    sheet(`<h2>Backup</h2><p>${esc(when)} ${n?esc(n+' change'+(n>1?'s':'')+' waiting.'):'Everything is backed up.'}</p><p class="hint">Signed in as ${esc(userEmail||'')}</p>
+    <div class="list"><button data-a="now">Back up now</button><button data-a="file">Save a copy of the list (no photos)</button><button class="danger" data-a="out">Sign out of this device</button><button data-a="x">Close</button></div>`,b=>{
+      b.querySelector('[data-a=x]').onclick=closeSheet;
+      b.querySelector('[data-a=now]').onclick=()=>{closeSheet();toast('Backing up…');sync().then(()=>toast(syncErr?'Could not back up right now':'All backed up'))};
+      b.querySelector('[data-a=file]').onclick=async()=>{const all={};for(const c of COLS)all[c]=Object.values(S[c]);await saveFile('design-book-backup.json',new Blob([JSON.stringify(all,null,1)],{type:'application/json'}))};
+      b.querySelector('[data-a=out]').onclick=()=>ask(n?`${n} change${n>1?'s are':' is'} not backed up yet and would be lost. Sign out anyway?`:'Sign out of this device? Your work stays in the backup.','Sign out',async()=>{await sb.auth.signOut().catch(()=>{});await new Promise(r=>{const q=indexedDB.deleteDatabase('designbook');q.onsuccess=q.onerror=q.onblocked=()=>r()});localStorage.removeItem('db-signed-in');location.reload()},true);
+    });
+  });
+}
+async function saveFile(name,blob){
+  const f=new File([blob],name,{type:blob.type});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e&&e.name==='AbortError')return}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();
+}
+function loadImg(u){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=u})}
+async function bitmap(blob){try{return await createImageBitmap(blob,{imageOrientation:'from-image'})}catch(_){return loadImg(URL.createObjectURL(blob))}}
+async function shrink(file,max=1600,q=.82){
+  const bmp=await bitmap(file);const s=Math.min(1,max/Math.max(bmp.width,bmp.height));
+  const c=document.createElement('canvas');c.width=Math.round(bmp.width*s);c.height=Math.round(bmp.height*s);
+  c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+  return new Promise(r=>c.toBlob(r,'image/jpeg',q));
+}
+function pick(multi){return new Promise(res=>{const i=document.createElement('input');i.type='file';i.accept='image/*';i.multiple=!!multi;i.style.display='none';document.body.appendChild(i);i.onchange=()=>{res([...i.files]);i.remove()};i.click()})}
+
+/* ---------- little UI helpers ---------- */
+let toastT;
+function toast(msg,label,fn){
+  const t=$('#toast');t.querySelector('span').textContent=msg;const b=t.querySelector('button');
+  b.hidden=!label;b.textContent=label||'';b.onclick=()=>{t.hidden=true;fn&&fn()};
+  t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,label?6000:3500);
+}
+function sheet(html,bind){const s=$('#sheet'),b=s.querySelector('.box');b.innerHTML=html;s.hidden=false;hydrate(b);bind&&bind(b);const f=b.querySelector('input:not([type=hidden]),select');if(f&&!('ontouchstart' in window))f.focus()}
+function closeSheet(){$('#sheet').hidden=true;$('#sheet .box').innerHTML=''}
+$('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
+function ask(title,okLabel,fn,danger){sheet(`<h2>${esc(title)}</h2><div class="sact"><button class="big alt" data-x>Cancel</button><button class="big" data-ok ${danger?'style="background:var(--spent)"':''}>${esc(okLabel)}</button></div>`,b=>{b.querySelector('[data-x]').onclick=closeSheet;b.querySelector('[data-ok]').onclick=()=>{closeSheet();fn()}})}
+function openViewer(e){const v=$('#viewer');v.querySelector('img').src=BLANK;v.hidden=false;getUrl(e.assetId).then(u=>v.querySelector('img').src=u).catch(()=>toast('This picture is not on this device yet'))}
+$('#viewer').addEventListener('click',()=>$('#viewer').hidden=true);
+const dayKey=t=>new Date(t).toDateString();
+function dayLabel(t){const d=new Date(t),n=new Date();const y=new Date(n);y.setDate(n.getDate()-1);if(d.toDateString()===n.toDateString())return'Today';if(d.toDateString()===y.toDateString())return'Yesterday';return d.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:d.getFullYear()===n.getFullYear()?undefined:'numeric'})}
+const hm=t=>new Date(t).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'});
+function when(t){if(!t)return'';return dayKey(t)===dayKey(Date.now())?hm(t):dayLabel(t)}
+function preview(e){switch(e.type){case'note':return e.text;case'photo':return'Photo';case'sketch':return'Sketch';case'meas':return(e.garment||'')+' sizes';case'money':return(e.kind==='got'?'Received ':'Spent ')+rs(e.amount)+(e.text?' · '+e.text:'');default:return''}}
+const entriesOf=cid=>Object.values(S.entries).filter(e=>e.clientId===cid).sort((a,b)=>a.at-b.at);
+
+/* ---------- render ---------- */
+function render(){
+  if(!$('#vChat').hidden&&S.cur)renderChat();
+  if(!$('#vHome').hidden)renderHome();
+}
+function renderHome(){
+  const m=$('#homeMain');
+  document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===S.tab));
+  $('#homeSub').textContent={clients:'Clients',fabrics:'Fabrics',money:'Money'}[S.tab];
+  $('#fab').hidden=S.tab==='money';
+  if(S.tab==='clients')return renderClients(m);
+  if(S.tab==='fabrics')return renderFabrics(m);
+  renderMoney(m);
+}
+function renderClients(m){
+  const list=Object.values(S.clients).sort((a,b)=>(b.last||b.at||0)-(a.last||a.at||0));
+  if(!list.length){m.innerHTML=`<div class="empty"><h2>Your clients will appear here</h2><p>Each client gets a page like a chat: photos, drawings, sizes and money, all in one place.</p><button class="big" id="firstC">${icon('plus')}Add first client</button><p><button class="big alt" id="firstH">${icon('help')}How to use</button></p></div>`;$('#firstC').onclick=newClient;$('#firstH').onclick=showHelp;return}
+  if(!m.querySelector('#q')){m.innerHTML=`<label class="search">${icon('search')}<input id="q" type="search" placeholder="Search clients" aria-label="Search clients"></label><div id="cRows"></div>`;const qi=m.querySelector('#q');qi.value=S.q;qi.oninput=()=>{S.q=qi.value;renderClients(m)}}
+  const q=S.q.toLowerCase();
+  const rows=list.filter(c=>!q||(c.name||'').toLowerCase().includes(q)||(c.phone||'').includes(q)).map(c=>`<button class="row" data-c="${esc(c.id)}"><span class="av" style="background:${avColor(c.name)}">${esc(initial(c.name))}</span><span class="t"><b>${esc(c.name)}</b><span>${esc(c.lastText||c.phone||'New client')}</span></span><time>${esc(when(c.last||c.at))}</time></button>`).join('');
+  m.querySelector('#cRows').innerHTML=rows||'<p class="empty">No client with that name.</p>';
+  m.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>openChat(b.dataset.c));
+}
+function renderFabrics(m){
+  const list=Object.values(S.fabrics).sort((a,b)=>(b.at||0)-(a.at||0));
+  if(!list.length){m.innerHTML=`<div class="empty"><h2>Your fabric shelf</h2><p>Snap a photo of each fabric. You can then tap it to colour in any drawing.</p><button class="big" id="firstF">${icon('cam')}Add a fabric</button></div>`;$('#firstF').onclick=newFabric;return}
+  m.innerHTML=`<div class="grid">${list.map(f=>`<button class="fc" data-f="${esc(f.id)}"><img${A(f)} alt="" loading="lazy"><div><b>${esc(f.name||'Fabric')}</b><span>${f.price?esc(rs(f.price))+' per metre':''}${f.shop?' · '+esc(f.shop):''}</span></div></button>`).join('')}</div>`;
+  m.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>editFabric(b.dataset.f));hydrate(m);
+}
+function moneyIn(){
+  const now=new Date(),start=new Date(now.getFullYear(),now.getMonth(),1).getTime();
+  return Object.values(S.entries).filter(e=>e.type==='money'&&(S.period==='all'||e.at>=start));
+}
+function renderMoney(m){
+  const es=moneyIn();let sp=0,gt=0;const per={};
+  for(const e of es){const a=Number(e.amount)||0;if(e.kind==='got')gt+=a;else sp+=a;const p=per[e.clientId]||(per[e.clientId]={sp:0,gt:0});e.kind==='got'?p.gt+=a:p.sp+=a}
+  const rows=Object.entries(per).sort((a,b)=>(b[1].gt-b[1].sp)-(a[1].gt-a[1].sp)).map(([cid,p])=>{const c=S.clients[cid]||{name:'Removed client'};const pr=p.gt-p.sp;return`<button class="row mrow" data-c="${esc(cid)}"><span class="av" style="background:${avColor(c.name)}">${esc(initial(c.name))}</span><span class="t"><b>${esc(c.name)}</b><span class="n">Spent ${esc(rs(p.sp))} · Got ${esc(rs(p.gt))}</span></span><span class="amt ${pr>=0?'pos':'neg'}">${pr<0?'−':''}${esc(rs(Math.abs(pr)))}</span></button>`}).join('');
+  const pr=gt-sp;
+  m.innerHTML=`<div class="seg" role="group" aria-label="Period"><button data-p="month" aria-pressed="${S.period==='month'}">This month</button><button data-p="all" aria-pressed="${S.period==='all'}">All time</button></div>
+  <div class="sum"><div><span>Received</span><b class="pos">${esc(rs(gt))}</b></div><div><span>Spent</span><b class="neg">${esc(rs(sp))}</b></div><div><span>Profit</span><b class="${pr>=0?'pos':'neg'}">${pr<0?'−':''}${esc(rs(Math.abs(pr)))}</b></div></div>
+  ${rows||'<p class="empty">No money noted yet. In a client\'s page, type something like "lace 450" or tap Receipt.</p>'}
+  ${es.length?`<div class="acts"><button class="big alt" id="csvCopy">Copy for accounts</button><button class="big alt" id="csvSave">Save as spreadsheet</button></div>`:''}`;
+  m.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{S.period=b.dataset.p;renderMoney(m)});
+  m.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{if(S.clients[b.dataset.c])openChat(b.dataset.c)});
+  const csv=()=>{const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';return['Date,Client,Type,Amount (Rs),What for'].concat(es.sort((a,b)=>a.at-b.at).map(e=>[new Date(e.at).toLocaleDateString('en-IN'),(S.clients[e.clientId]||{}).name,e.kind==='got'?'Received':'Spent',Math.round(e.amount),e.text].map(q).join(','))).join('\n')};
+  const cc=$('#csvCopy');if(cc)cc.onclick=()=>{navigator.clipboard.writeText(csv()).then(()=>toast('Copied. Paste it into WhatsApp, email or a spreadsheet.'),()=>toast('Copy did not work on this device'))};
+  const cs=$('#csvSave');if(cs)cs.onclick=()=>saveFile('design-book-money.csv',new Blob([csv()],{type:'text/csv'}));
+}
+function renderChat(){
+  const c=S.clients[S.cur];if(!c){closeChat();return}
+  $('#chatName').textContent=c.name;$('#chatAv').textContent=initial(c.name);$('#chatAv').style.background=avColor(c.name);
+  const main=$('#chatMain'),near=main.scrollHeight-main.scrollTop-main.clientHeight<120;
+  const es=entriesOf(c.id);let last='',h='';
+  if(!es.length)h=`<div class="empty"><p>Add a photo, a drawing or sizes for ${esc(c.name)} with the buttons below. Type money like "fabric 1200" or "got 5000 advance" and it is added to the Money tab.</p></div>`;
+  for(const e of es){const k=dayKey(e.at);if(k!==last){h+=`<div class="day">${esc(dayLabel(e.at))}</div>`;last=k}h+=bubble(e)}
+  $('#tl').innerHTML=h;
+  $('#tl').querySelectorAll('[data-e]').forEach(n=>n.onclick=()=>entryMenu(n.dataset.e));
+  hydrate($('#tl'));
+  if(near||S.jump){main.scrollTop=main.scrollHeight;S.jump=false;setTimeout(()=>{main.scrollTop=main.scrollHeight},300)}
+}
+function bubble(e){
+  const t=esc(hm(e.at)),id=esc(e.id);
+  if(e.type==='note')return`<button class="b" data-e="${id}"><p>${esc(e.text)}</p><time>${t}</time></button>`;
+  if(e.type==='photo'||e.type==='sketch')return`<button class="b pic" data-e="${id}"><img${A(e)} alt="${e.type==='sketch'?'Sketch':'Photo'}" loading="lazy">${e.text?`<p>${esc(e.text)}</p>`:''}<time>${e.type==='sketch'?'Sketch · ':''}${t}</time></button>`;
+  if(e.type==='money'){const r=e.assetId;return`<button class="card money ${e.kind==='got'?'got':''}" data-e="${id}">${r?`<img class="rc"${A(e)} alt="Receipt">`:''}<span class="lab">${e.kind==='got'?'Received':'Spent'}</span><b>${esc(rs(e.amount))}</b><span class="w">${esc(e.text||'')}</span><time>${t}</time></button>`}
+  if(e.type==='meas'){const m=e.m||{};return`<button class="card" data-e="${id}"><span class="lab">${esc(e.garment||'')} sizes, inches</span><dl>${Object.keys(m).map(k=>`<div><dt>${esc(k)}</dt><dd>${esc(m[k])}"</dd></div>`).join('')}</dl>${e.text?`<span class="w">${esc(e.text)}</span>`:''}<time>${t}</time></button>`}
+  return'';
+}
+
+/* ---------- navigation ---------- */
+document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>{S.tab=b.dataset.tab;$('#homeMain').scrollTop=0;renderHome()});
+$('#fab').onclick=()=>S.tab==='fabrics'?newFabric():newClient();
+function openChat(id){S.cur=id;S.jump=true;$('#vHome').hidden=true;$('#vChat').hidden=false;renderChat()}
+function closeChat(){S.cur=null;$('#vChat').hidden=true;$('#vHome').hidden=false;renderHome()}
+$('#chatBack').onclick=closeChat;
+
+/* ---------- clients ---------- */
+function clientForm(c,done){
+  sheet(`<h2>${c?'Edit client':'New client'}</h2><form id="cf"><label class="f"><span>Name</span><input name="name" required autocomplete="off" value="${esc(c&&c.name)}"></label><label class="f"><span>Phone (optional)</span><input name="phone" type="tel" inputmode="tel" value="${esc(c&&c.phone)}"></label><div class="sact"><button type="button" class="big alt" data-x>Cancel</button><button class="big">Save</button></div></form>`,b=>{
+    b.querySelector('[data-x]').onclick=closeSheet;
+    b.querySelector('#cf').onsubmit=ev=>{ev.preventDefault();const f=new FormData(ev.target);const name=String(f.get('name')).trim();if(!name)return;const id=c?c.id:uid();put('clients',id,{...(c||{at:Date.now()}),name,phone:String(f.get('phone')).trim()});closeSheet();done&&done(id)};
+  });
+}
+const newClient=()=>clientForm(null,openChat);
+$('#chatMore').onclick=()=>{const c=S.clients[S.cur];sheet(`<h2>${esc(c.name)}</h2>${c.phone?`<p>Phone: ${esc(c.phone)}</p>`:''}<div class="list"><button data-a="edit">Edit name or phone</button><button class="danger" data-a="del">Delete client and everything in it</button><button data-a="x">Close</button></div>`,b=>{
+  b.querySelector('[data-a=edit]').onclick=()=>clientForm(c);
+  b.querySelector('[data-a=x]').onclick=closeSheet;
+  b.querySelector('[data-a=del]').onclick=()=>ask(`Delete ${c.name}? Photos, drawings, sizes and money notes for this client go too.`,'Delete',()=>{entriesOf(c.id).forEach(e=>del('entries',e.id));del('clients',c.id);closeChat()},true);
+})};
+
+/* ---------- entries ---------- */
+function addEntry(e){
+  const c=S.clients[S.cur];if(!c)return;
+  const full={...e,id:uid(),clientId:c.id,at:Date.now()};
+  put('entries',full.id,full);put('clients',c.id,{...c,last:full.at,lastText:preview(full)});S.jump=true;renderChat();
+  return full;
+}
+function entryMenu(id){
+  const e=S.entries[id];if(!e)return;const img=e.type==='photo'||e.type==='sketch';
+  sheet(`${img?`<img class="prev"${A(e)} alt="">`:`<h2>${esc(preview(e))}</h2>`}<div class="list">
+    ${img?`<button data-a="big">See it big</button><button data-a="colour">Colour it in with fabric</button><button data-a="send">Send to tailor on WhatsApp</button>`:''}
+    ${e.type==='money'&&e.assetId?`<button data-a="rc">See receipt</button>`:''}
+    <button class="danger" data-a="del">Delete</button><button data-a="x">Close</button></div>`,b=>{
+    const on=(a,f)=>{const n=b.querySelector(`[data-a=${a}]`);if(n)n.onclick=f};
+    on('x',closeSheet);on('big',()=>{closeSheet();openViewer(e)});on('rc',()=>{closeSheet();openViewer(e)});
+    on('colour',()=>{closeSheet();openSketch(e)});
+    on('send',()=>{closeSheet();sendOut(e)});
+    shareBlob=null;if(img)blobOf(e).then(x=>shareBlob=x).catch(()=>{});
+    on('del',()=>ask('Delete this?','Delete',()=>del('entries',id),true));
+  });
+}
+let shareBlob=null;
+async function sendOut(e){
+  const n=((S.clients[e.clientId]||{}).name||'design').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'')||'design';
+  try{const b=shareBlob||await blobOf(e);await saveFile(`${n}-${e.type}.jpg`,b)}catch(_){openViewer(e);toast('Press and hold the picture to share it')}
+}
+/* money from typed text: "lace 450", "spent ₹1,200 on buttons", "got 5000 advance" */
+function parseMoney(t){
+  const s=t.replace(/,/g,'');
+  const mark=s.match(/(?:₹|rs\.?|inr)\s*(\d+(?:\.\d+)?)|(\d+(?:\.\d+)?)\s*(?:₹|rs\b|rupees|\/-)/i);
+  const gotW=/\b(got|received|recd|advance|paid me|payment received|sold|mila|jama)\b/i;
+  const spendW=/\b(spent|paid|bought|cost|buy|kharcha|fabric|lace|thread|button|buttons|zip|lining|tailor|stitching|cloth|border|dye|delivery)\b/i;
+  let amt=null;
+  if(mark)amt=Number(mark[1]||mark[2]);
+  else if(gotW.test(s)||spendW.test(s)){const n=s.match(/\b(\d{2,7}(?:\.\d+)?)\b/);if(n)amt=Number(n[1])}
+  if(!amt)return null;
+  const kind=gotW.test(s)?'got':'spent';
+  const text=s.replace(/(?:₹|rs\.?|inr)\s*[\d,]+(?:\.\d+)?|[\d,]+(?:\.\d+)?\s*(?:₹|rs\b|rupees|\/-)/ig,'').replace(String(amt),'').replace(/\b(spent|paid|got|received|on|for)\b/ig,' ').replace(/\s+/g,' ').trim();
+  return{kind,amount:amt,text};
+}
+function sendMsg(){
+  const box=$('#msg'),t=box.value.trim();if(!t)return;box.value='';box.style.height='';
+  const m=parseMoney(t);
+  if(m){const e=addEntry({type:'money',...m,said:t});toast(`Added to Money: ${m.kind==='got'?'received':'spent'} ${rs(m.amount)}`,'Change',()=>fixMoney(e,t))}
+  else addEntry({type:'note',text:t});
+}
+function fixMoney(e,t){sheet(`<h2>${esc(t)}</h2><div class="list"><button data-k="spent">I spent ${esc(rs(e.amount))}</button><button data-k="got">I received ${esc(rs(e.amount))}</button><button data-k="note">Just a note, not money</button></div>`,b=>b.querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>{closeSheet();const k=x.dataset.k,cur=S.entries[e.id];if(!cur)return;if(k==='note'){del('entries',e.id);addEntry({type:'note',text:t})}else put('entries',e.id,{...cur,kind:k})}))}
+$('#msgSend').onclick=sendMsg;
+$('#msg').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!('ontouchstart' in window)){e.preventDefault();sendMsg()}});
+$('#msg').addEventListener('input',e=>{const t=e.target;t.style.height='auto';t.style.height=Math.min(t.scrollHeight,120)+'px'});
+
+$('#tPhoto').onclick=async()=>{const fs=await pick(true);for(const f of fs){toast('Saving photo…');const b=await shrink(f);const a=await upload(b);addEntry({type:'photo',...a})}};
+$('#tSketch').onclick=()=>openSketch(null);
+$('#tMeas').onclick=()=>measForm();
+$('#tMoney').onclick=()=>moneyForm({kind:'spent'});
+$('#tReceipt').onclick=async()=>{
+  const fs=await pick(false);if(!fs.length)return;const b=await shrink(fs[0],1800,.85);
+  moneyForm({kind:'spent',preview:URL.createObjectURL(b)},()=>upload(b));
+};
+function moneyForm(o,getAsset){
+  sheet(`<h2>Money for ${esc(S.clients[S.cur].name)}</h2><form id="mf">
+  <div class="seg" role="group" style="margin:0"><button type="button" data-k="spent" aria-pressed="${o.kind!=='got'}">I spent</button><button type="button" data-k="got" aria-pressed="${o.kind==='got'}">I received</button></div>
+  ${o.preview?`<img class="prev" src="${esc(o.preview)}" alt="Receipt">`:''}
+  <label class="f"><span>Amount in ₹</span><input name="amount" inputmode="decimal" autocomplete="off" required></label>
+  <label class="f"><span>What for</span><input name="text" autocomplete="off" placeholder="e.g. silk, buttons, tailor"></label>
+  <div class="sact"><button type="button" class="big alt" data-x>Cancel</button><button class="big">Save</button></div></form>`,b=>{
+    let kind=o.kind;b.querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>{kind=x.dataset.k;b.querySelectorAll('[data-k]').forEach(y=>y.setAttribute('aria-pressed',y===x))});
+    b.querySelector('[data-x]').onclick=closeSheet;
+    b.querySelector('#mf').onsubmit=async ev=>{ev.preventDefault();const f=ev.target;const amount=Number(String(f.amount.value).replace(/[^\d.]/g,''));if(!amount){f.amount.focus();return}
+      const text=f.text.value.trim();closeSheet();const a=getAsset?await getAsset():{};addEntry({type:'money',kind,amount,text,...a})};
+  });
+}
+function measForm(){
+  const prev=entriesOf(S.cur).filter(e=>e.type==='meas').pop();let g=prev?prev.garment:'Blouse';if(!GARMENTS[g])g='Other';
+  const draw=()=>{const old=prev&&prev.garment===g?prev.m:{};sheet(`<h2>Sizes in inches</h2><form id="ms"><label class="f"><span>For</span><select name="g">${Object.keys(GARMENTS).map(k=>`<option ${k===g?'selected':''}>${esc(k)}</option>`).join('')}</select></label>
+  <div class="mgrid">${GARMENTS[g].map(k=>`<label class="f"><span>${esc(k)}</span><input name="${esc(k)}" inputmode="decimal" autocomplete="off" value="${esc(old&&old[k]||'')}"></label>`).join('')}</div>
+  <label class="f"><span>Notes</span><input name="_note" autocomplete="off"></label>
+  ${prev?'<p class="hint">Filled in from last time. Change what is different.</p>':''}
+  <div class="sact"><button type="button" class="big alt" data-x>Cancel</button><button class="big">Save sizes</button></div></form>`,b=>{
+    b.querySelector('select').onchange=e=>{g=e.target.value;draw()};
+    b.querySelector('[data-x]').onclick=closeSheet;
+    b.querySelector('#ms').onsubmit=ev=>{ev.preventDefault();const m={};for(const k of GARMENTS[g]){const v=String(ev.target.elements[k].value).trim();if(v)m[k]=v}
+      if(!Object.keys(m).length)return;closeSheet();addEntry({type:'meas',garment:g,m,text:ev.target._note.value.trim()})};
+  })};draw();
+}
+
+/* ---------- fabrics ---------- */
+async function newFabric(){
+  const fs=await pick(false);if(!fs.length)return;const b=await shrink(fs[0],1200,.85);const u=URL.createObjectURL(b);
+  fabricForm(null,u,async()=>upload(b));
+}
+function fabricForm(f,previewUrl,getAsset){
+  sheet(`<h2>${f?'Fabric':'New fabric'}</h2><img class="prev"${previewUrl?` src="${esc(previewUrl)}"`:A(f)} alt=""><form id="ff"><label class="f"><span>Name</span><input name="name" autocomplete="off" placeholder="e.g. Pink chanderi" value="${esc(f&&f.name)}"></label>
+  <label class="f"><span>Price per metre in ₹ (optional)</span><input name="price" inputmode="decimal" value="${esc(f&&f.price||'')}"></label>
+  <label class="f"><span>Shop (optional)</span><input name="shop" autocomplete="off" value="${esc(f&&f.shop)}"></label>
+  <div class="sact">${f?'<button type="button" class="big alt" data-del style="color:var(--spent)">Delete</button>':'<button type="button" class="big alt" data-x>Cancel</button>'}<button class="big">Save</button></div></form>`,b=>{
+    const x=b.querySelector('[data-x]');if(x)x.onclick=closeSheet;
+    const d=b.querySelector('[data-del]');if(d)d.onclick=()=>ask('Delete this fabric?','Delete',()=>del('fabrics',f.id),true);
+    b.querySelector('#ff').onsubmit=async ev=>{ev.preventDefault();const e=ev.target;closeSheet();const a=getAsset?await getAsset():{};const id=f?f.id:uid();
+      put('fabrics',id,{...(f||{at:Date.now()}),...a,name:e.name.value.trim()||'Fabric',price:Number(String(e.price.value).replace(/[^\d.]/g,''))||0,shop:e.shop.value.trim()})};
+  });
+}
+const editFabric=id=>{const f=S.fabrics[id];if(f)fabricForm(f)};
+
+/* ---------- sketch pad ---------- */
+const K={W:0,H:0,tool:'pen',size:2,pc:'#1b1c2e',paint:null,scale:1,gap:1,undo:[],dirty:false,pen:false};
+const INKS=['#1b1c2e','#6b3e26','#b3261e','#1f4fa0'];
+const PAINTS=['#c0392b','#e67e22','#f1c40f','#27ae60','#2471a3','#8e44ad','#f5b7b1','#ffffff'];
+const view=$('#skView'),vx=view.getContext('2d');
+const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+async function openSketch(fromEntry){
+  const c=S.clients[S.cur];$('#skTitle').textContent='Drawing for '+(c?c.name:'');
+  $('#sk').hidden=false;K.undo=[];K.dirty=false;K.paint=K.paint||{t:'c',v:PAINTS[0]};
+  let img=null;if(fromEntry){try{img=await bitmap(await blobOf(fromEntry))}catch(_){toast('Could not open that picture')}}
+  await setup(img);setTool(img?'fill':'pen');
+}
+async function setup(img){
+  const st=$('#skStage').getBoundingClientRect();const MAX=1200;let w,h;
+  if(img){const s=Math.min(1,MAX/Math.max(img.width,img.height));w=Math.round(img.width*s);h=Math.round(img.height*s)}
+  else{const a=(st.width-16)/(st.height-16)||.75;if(a>=1){w=MAX;h=Math.round(MAX/a)}else{h=MAX;w=Math.round(MAX*a)}}
+  K.W=view.width=w;K.H=view.height=h;K.bg=mk(w,h);K.ink=mk(w,h);K.fill=mk(w,h);
+  const b=K.bg.getContext('2d');b.fillStyle='#fff';b.fillRect(0,0,w,h);
+  if(img){b.drawImage(img,0,0,w,h);whiten(b,w,h)}
+  const d=b.getImageData(0,0,w,h).data;K.L=new Uint8Array(w*h);for(let i=0,j=0;i<K.L.length;i++,j+=4)K.L[i]=(d[j]*299+d[j+1]*587+d[j+2]*114)/1000;
+  fit();draw();
+}
+/* make paper white and lines dark, keeps colour */
+function whiten(ctx,w,h){
+  const id=ctx.getImageData(0,0,w,h),d=id.data,hist=new Uint32Array(256);
+  for(let j=0;j<d.length;j+=4)hist[(d[j]*299+d[j+1]*587+d[j+2]*114)/1000|0]++;
+  const n=w*h;let acc=0,lo=0,hi=255;for(let v=0;v<256;v++){acc+=hist[v];if(acc<n*.01)lo=v;if(acc<n*.85)hi=v}
+  hi=Math.max(hi-8,lo+40);const k=255/(hi-lo);
+  for(let j=0;j<d.length;j+=4){d[j]=Math.max(0,Math.min(255,(d[j]-lo)*k));d[j+1]=Math.max(0,Math.min(255,(d[j+1]-lo)*k));d[j+2]=Math.max(0,Math.min(255,(d[j+2]-lo)*k))}
+  ctx.putImageData(id,0,0);
+}
+function fit(){const st=$('#skStage').getBoundingClientRect();const s=Math.min((st.width-16)/K.W,(st.height-16)/K.H);view.style.width=Math.floor(K.W*s)+'px';view.style.height=Math.floor(K.H*s)+'px'}
+const skRO=new ResizeObserver(()=>{if(!$('#sk').hidden&&K.W)fit()});skRO.observe($('#skStage'));
+let raf=0;function draw(){raf=0;vx.globalCompositeOperation='source-over';vx.fillStyle='#fff';vx.fillRect(0,0,K.W,K.H);vx.drawImage(K.fill,0,0);vx.globalCompositeOperation='multiply';vx.drawImage(K.bg,0,0);vx.globalCompositeOperation='source-over';vx.drawImage(K.ink,0,0)}
+const later=()=>{if(!raf)raf=requestAnimationFrame(draw)};
+function snap(){K.undo.push({i:K.ink.getContext('2d').getImageData(0,0,K.W,K.H),f:K.fill.getContext('2d').getImageData(0,0,K.W,K.H)});if(K.undo.length>8)K.undo.shift();K.dirty=true}
+$('#skUndo').onclick=()=>{const u=K.undo.pop();if(!u)return;K.ink.getContext('2d').putImageData(u.i,0,0);K.fill.getContext('2d').putImageData(u.f,0,0);draw()};
+const pt=e=>{const r=view.getBoundingClientRect();return{x:(e.clientX-r.left)*K.W/r.width,y:(e.clientY-r.top)*K.H/r.height}};
+let stroke=null,tap=null;
+view.addEventListener('pointerdown',e=>{
+  if(e.pointerType==='pen')K.pen=true;
+  if(e.pointerType==='touch'&&K.pen&&K.tool!=='fill')return; /* ignore palm when a pencil is in use */
+  e.preventDefault();view.setPointerCapture(e.pointerId);const p=pt(e);
+  if(K.tool==='fill'){tap={id:e.pointerId,x:p.x,y:p.y};return}
+  snap();stroke={id:e.pointerId,last:p};seg(p,p,e);
+});
+view.addEventListener('pointermove',e=>{
+  if(!stroke||e.pointerId!==stroke.id)return;
+  const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];for(const ev of (evs.length?evs:[e])){const p=pt(ev);seg(stroke.last,p,ev);stroke.last=p}
+});
+const end=e=>{if(stroke&&e.pointerId===stroke.id)stroke=null;if(tap&&e.pointerId===tap.id){const p=pt(e);if(Math.hypot(p.x-tap.x,p.y-tap.y)<K.W/40)fillAt(tap.x,tap.y);tap=null}};
+view.addEventListener('pointerup',end);view.addEventListener('pointercancel',e=>{stroke=null;tap=null});
+function seg(a,b,ev){
+  const u=K.W/800;let w;
+  if(K.tool==='eraser')w=(K.size*6+8)*u;else w=K.size*u*(ev.pointerType==='pen'?(.4+(ev.pressure||.5)*1.4):1.1);
+  const layers=K.tool==='eraser'?[K.ink,K.fill]:[K.ink];
+  for(const L of layers){const c=L.getContext('2d');c.globalCompositeOperation=K.tool==='eraser'?'destination-out':'source-over';c.strokeStyle=K.pc;c.lineWidth=w;c.lineCap=c.lineJoin='round';c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x+.01,b.y);c.stroke();c.globalCompositeOperation='source-over'}
+  later();
+}
+function dilate(a,W,H,r){
+  if(r<1)return a;const t=new Uint8Array(a.length),o=new Uint8Array(a.length);
+  for(let y=0;y<H;y++){const row=y*W;let c=0;for(let x=-r;x<W;x++){const ad=x+r;if(ad<W)c+=a[row+ad];const rm=x-r-1;if(rm>=0)c-=a[row+rm];if(x>=0)t[row+x]=c>0?1:0}}
+  for(let x=0;x<W;x++){let c=0;for(let y=-r;y<H;y++){const ad=y+r;if(ad<H)c+=t[ad*W+x];const rm=y-r-1;if(rm>=0)c-=t[rm*W+x];if(y>=0)o[y*W+x]=c>0?1:0}}
+  return o;
+}
+function flood(w,W,H,s){
+  const m=new Uint8Array(W*H),st=[s];let n=0;
+  while(st.length){const i=st.pop();if(m[i]||w[i])continue;const y=(i/W)|0,row=y*W;let l=i-row,r=l;
+    while(l>0&&!w[row+l-1]&&!m[row+l-1])l--;while(r<W-1&&!w[row+r+1]&&!m[row+r+1])r++;
+    let up=false,dn=false;
+    for(let x=l;x<=r;x++){const q=row+x;m[q]=1;n++;
+      if(y>0){const u=q-W,ok=!m[u]&&!w[u];if(ok&&!up){st.push(u);up=true}else if(!ok)up=false}
+      if(y<H-1){const d=q+W,ok=!m[d]&&!w[d];if(ok&&!dn){st.push(d);dn=true}else if(!ok)dn=false}}}
+  return{m,n};
+}
+async function fillAt(x,y){
+  const W=K.W,H=K.H,N=W*H;x=Math.round(x);y=Math.round(y);if(x<0||y<0||x>=W||y>=H)return;
+  const ink=K.ink.getContext('2d').getImageData(0,0,W,H).data,wall=new Uint8Array(N);
+  for(let i=0,j=3;i<N;i++,j+=4)if(K.L[i]<150||ink[j]>90)wall[i]=1;
+  const g=K.gap?Math.max(1,Math.round([0,2,5][K.gap]*W/1000)):0;const w2=dilate(wall,W,H,g);
+  let s=y*W+x;if(w2[s]){let best=-1,bd=1e9;const R=Math.round(W/60);for(let dy=-R;dy<=R;dy++)for(let dx=-R;dx<=R;dx++){const xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=W||yy>=H)continue;const q=yy*W+xx,d=dx*dx+dy*dy;if(!w2[q]&&d<bd){bd=d;best=q}}if(best<0){toast('Tap inside a shape, not on a line');return}s=best}
+  const {m,n}=flood(w2,W,H,s);const mg=dilate(m,W,H,g+2);
+  const mc=mk(W,H),mx=mc.getContext('2d'),id=mx.createImageData(W,H);for(let i=0,j=3;i<N;i++,j+=4)if(mg[i])id.data[j]=255;mx.putImageData(id,0,0);
+  snap();const f=K.fill.getContext('2d');f.globalCompositeOperation='destination-out';f.drawImage(mc,0,0);f.globalCompositeOperation='source-over';
+  if(K.paint.t!=='clear'){
+    const tc=mk(W,H),tx=tc.getContext('2d');
+    if(K.paint.t==='c')tx.fillStyle=K.paint.v;
+    else{const im=K.paint.img;const tw=Math.max(16,Math.round(W*.3*K.scale)),th=Math.max(16,Math.round(tw*im.height/im.width));const pc=mk(tw,th);pc.getContext('2d').drawImage(im,0,0,tw,th);tx.fillStyle=tx.createPattern(pc,'repeat')}
+    tx.fillRect(0,0,W,H);tx.globalCompositeOperation='destination-in';tx.drawImage(mc,0,0);f.drawImage(tc,0,0);
+  }
+  draw();
+  if(n>N*.7)toast('That filled most of the page. A line may have a gap.','Undo',()=>$('#skUndo').click());
+}
+function setTool(t){K.tool=t;document.querySelectorAll('#sk [data-tool]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tool===t));opts()}
+document.querySelectorAll('#sk [data-tool]').forEach(b=>b.onclick=()=>setTool(b.dataset.tool));
+function opts(){
+  const o=$('#skOpts');
+  if(K.tool==='fill'){
+    const fabs=Object.values(S.fabrics).sort((a,b)=>(b.at||0)-(a.at||0));
+    o.innerHTML=fabs.map(f=>`<button class="sw" data-fab="${esc(f.id)}" aria-label="${esc(f.name||'Fabric')}" aria-pressed="${K.paint.t==='f'&&K.paint.id===f.id}" data-bgasset="${esc(f.assetId||'')}"></button>`).join('')
+    +PAINTS.map(c=>`<button class="sw" data-paint="${c}" aria-label="Colour" aria-pressed="${K.paint.t==='c'&&K.paint.v===c}" style="background:${c}"></button>`).join('')
+    +`<button class="sw clear" data-clear aria-label="Remove fill" aria-pressed="${K.paint.t==='clear'}"></button>
+    <span class="hint">Pattern size</span><input type="range" id="skScale" min="0.15" max="2" step="0.05" value="${K.scale}" aria-label="Pattern size">
+    <button class="pill" id="skGap" aria-pressed="${K.gap>0}">Close gaps: ${['Off','On','More'][K.gap]}</button>
+    <span class="hint">${fabs.length?'Pick a fabric, then tap inside the drawing.':'Add fabric photos in the Fabrics tab to fill with them.'}</span>`;
+    hydrate(o);o.querySelectorAll('[data-fab]').forEach(b=>b.onclick=async()=>{const f=S.fabrics[b.dataset.fab];try{const im=await bitmap(await blobOf(f));K.paint={t:'f',id:f.id,img:im};opts()}catch(_){toast('Could not load that fabric')}});
+    o.querySelectorAll('[data-paint]').forEach(b=>b.onclick=()=>{K.paint={t:'c',v:b.dataset.paint};opts()});
+    o.querySelector('[data-clear]').onclick=()=>{K.paint={t:'clear'};opts()};
+    $('#skScale').oninput=e=>K.scale=Number(e.target.value);
+    $('#skGap').onclick=()=>{K.gap=(K.gap+1)%3;opts()};
+  }else{
+    o.innerHTML=[1,2,4,8].map(s=>`<button class="pill" data-size="${s}" aria-pressed="${K.size===s}">${{1:'Fine',2:'Thin',4:'Medium',8:'Thick'}[s]}</button>`).join('')
+    +(K.tool==='pen'?INKS.map(c=>`<button class="sw" data-ink="${c}" aria-label="Pen colour" aria-pressed="${K.pc===c}" style="background:${c}"></button>`).join(''):'')
+    +`<button class="pill" id="skPhoto">Photo underneath</button>`;
+    o.querySelectorAll('[data-size]').forEach(b=>b.onclick=()=>{K.size=Number(b.dataset.size);opts()});
+    o.querySelectorAll('[data-ink]').forEach(b=>b.onclick=()=>{K.pc=b.dataset.ink;opts()});
+    $('#skPhoto').onclick=async()=>{const fs=await pick(false);if(!fs.length)return;const im=await bitmap(await shrink(fs[0],1600,.9));await setup(im);K.dirty=true;toast('Trace over it, or switch to Fill to colour it in')};
+  }
+}
+$('#skSave').onclick=()=>{
+  if(!K.dirty){closeSketch();return}
+  draw();view.toBlob(async b=>{closeSketch();toast('Saving drawing…');const a=await upload(b);addEntry({type:'sketch',...a})},'image/jpeg',.88);
+};
+function closeSketch(){$('#sk').hidden=true;K.undo=[];stroke=null}
+$('#skClose').onclick=()=>K.dirty?ask('Leave without saving this drawing?','Leave',closeSketch,true):closeSketch();
+
+/* ---------- help ---------- */
+function showHelp(){sheet(`<h2>How to use Design Book</h2><ol class="guide">
+<li><b>New client:</b> tap the yellow + button and type the name.</li>
+<li><b>Open a client:</b> tap the name. Everything for that client stays on one page, like a chat.</li>
+<li><b>Photo:</b> tap Photo, then take a picture or choose one.</li>
+<li><b>Draw:</b> tap Draw and draw with the pencil or your finger. Tap the tick at the top to save.</li>
+<li><b>Colour with fabric:</b> first add fabric photos in the Fabrics tab. In a drawing, tap Fill with fabric, choose a fabric, then tap inside a shape. Tap the arrow at the top to undo.</li>
+<li><b>Paper drawing:</b> take a Photo of it, tap the photo, then tap Colour it in with fabric.</li>
+<li><b>Sizes:</b> tap Sizes, fill in the inches and tap Save sizes. Next time it fills in the old sizes for you.</li>
+<li><b>Money:</b> type it like a message, for example lace 450 or got 5000 advance. Or tap Receipt, take a photo of the bill, type the amount and tap Save.</li>
+<li><b>Send to tailor:</b> tap a picture, then Send to tailor, then choose WhatsApp. If WhatsApp does not show, tap More in the list.</li>
+<li><b>Totals:</b> the Money tab shows what you spent, received and earned for each client.</li>
+</ol><p class="hint">It works without internet too. Everything backs up by itself when you are online. The cloud button at the top shows if anything is waiting.</p><div class="sact"><button class="big" data-x>Got it</button></div>`,b=>b.querySelector('[data-x]').onclick=closeSheet)}
+$('#help').onclick=showHelp;
+
+/* ---------- start ---------- */
+const status=$('#status');
+function setStatus(t){status.textContent=t||'';status.hidden=!t}
+$('#cloud').onclick=cloudSheet;
+let userEmail='';
+async function loadLocal(){
+  const m={clients:{},entries:{},fabrics:{}};
+  for(const [,v] of await iall('items'))if(!v.deleted&&m[v.col])m[v.col][v.id]={...v.data,id:v.id};
+  Object.assign(S,m);render();
+}
+function showLogin(){
+  $('#vLogin').hidden=false;
+  $('#loginF').onsubmit=async ev=>{ev.preventDefault();const f=ev.target,msg=$('#loginMsg');msg.textContent='Signing in…';
+    const {data,error}=await sb.auth.signInWithPassword({email:f.elements.email.value.trim(),password:f.elements.pw.value});
+    if(error){msg.textContent=navigator.onLine?'That email or password did not work. Check them and try again.':'No internet. Connect to Wi-Fi and try again.';return}
+    localStorage.setItem('db-signed-in','1');userEmail=data.user&&data.user.email||'';signedIn=true;
+    $('#vLogin').hidden=true;msg.textContent='';toast('Signed in. Getting your work…');sync();};
+}
+(async()=>{
+  try{idb=await idbOpen()}catch(_){setStatus('This browser cannot save. Open Design Book from the home-screen icon.');return}
+  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(_){}
+  await loadLocal();
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+  if(!CLOUD){setStatus('Saved on this device only. Backup is not set up yet.');return}
+  if(!window.supabase){setStatus('Backup could not start. Close and reopen the app.');return}
+  sb=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+  const {data}=await sb.auth.getSession().catch(()=>({data:{}}));
+  const sess=data&&data.session;
+  if(sess){signedIn=true;userEmail=sess.user&&sess.user.email||'';sync()}
+  else if(localStorage.getItem('db-signed-in')){signedIn=false;syncErr='signin';showSync();showLogin()}
+  else showLogin();
+  sb.auth.onAuthStateChange((ev,s2)=>{if(s2){signedIn=true;userEmail=s2.user&&s2.user.email||userEmail}});
+  addEventListener('online',syncSoon);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync()});
+  setInterval(()=>{if(document.visibilityState==='visible')sync()},60000);
+})();
+}
+</script>
+</body>
+</html>
