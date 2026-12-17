@@ -111,6 +111,9 @@ label.f input,label.f select,label.f textarea{width:100%;height:48px;border:1px 
 label.f textarea{height:80px;padding:10px 12px}
 .mgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
 @media(min-width:520px){.mgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.mgrid .wide{grid-column:1/-1}
+.mpair .pr{display:flex;align-items:center;gap:6px;margin:0}.mpair .pr input{flex:1;min-width:0}.mpair i{font-style:normal;color:var(--mute)}
+.addk{display:flex;gap:8px;margin:10px 0}.addk input{flex:1;min-width:0;height:40px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--bg);font-size:16px}
 .sact{display:flex;gap:10px;margin-top:16px}.sact .big{flex:1;justify-content:center}
 .list button{display:flex;align-items:center;gap:12px;width:100%;height:56px;padding:0 6px;font-size:18px;border-bottom:1px solid var(--line);text-align:left}
 .list button.danger{color:var(--spent)}
@@ -307,7 +310,24 @@ const icon=n=>`<svg class="i"><use href="#i-${n}"/></svg>`;
 const COLORS=['#3d5a80','#b5485a','#2a7f62','#8a5a9e','#c0702f','#4b6b8a','#7a6a2f','#a33f7f'];
 const avColor=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;return COLORS[h%COLORS.length]};
 const initial=s=>(String(s||'?').trim()[0]||'?').toUpperCase();
-const GARMENTS={Blouse:['Bust','Waist','Shoulder','Armhole','Sleeve length','Sleeve round','Front neck','Back neck','Blouse length'],Kurta:['Bust','Waist','Hip','Shoulder','Armhole','Sleeve length','Sleeve round','Front neck','Back neck','Kurta length'],'Salwar / Pant':['Waist','Hip','Thigh','Knee','Bottom round','Length'],Lehenga:['Waist','Hip','Length','Flare'],Other:['Bust','Waist','Hip','Shoulder','Length']};
+/* Sizes use Mom's own labels from her paper book, in the order she writes them (checked page by page, Dec 2026).
+   D.P. is two numbers: "10 x 8". Sleeve can hold several, as she writes it: "10 x 9.5, 18 x 8.5". */
+const UPPER=['L','H.C.','C','H.W.','W','L.W.','Hip','N','So','A.H.','Arm','Sleeve'];
+const GARMENTS={Blouse:UPPER.concat('D.P.','B.N.'),Kurta:UPPER.concat('Yoke'),Top:UPPER,Dress:UPPER.concat('Slit'),Gown:UPPER.concat('Yoke L'),
+ Shirt:['L','H.C.','C','W','Hip','N','So','A.H.','Arm','Sleeve'],Jacket:['L','C','W','Hip','A.H.','Sleeve','Arm','So','N.R.'],
+ Coat:['L','H.C.','C','W','Hip','So','Sleeve','A.H.','Collar L'],Cape:['L','Work','Sleeve','Arm'],
+ Pant:['L','W','Hip','Thigh','Knee','Bottom','Calf','Falk'],Palazzo:['L','W','Hip','Thigh','Knee','Falk'],Shorts:['L'],
+ Lehenga:['L','W','Hip'],Saree:['W','Hip','L'],Sharara:['L','W','Hip','Top Yoke L'],Other:['L','H.C.','C','W','Hip','So']};
+/* garment names the app used before */
+const GOLD={'Salwar / Pant':'Pant'};const gOf=e=>GOLD[e.garment]||e.garment;
+const MEXTRA=['Yoke','Y.L.','N.R.','B.N.','D.P.','F.N.','U.C.','U.W.','M.W.','Elbow','Slit','Falk','Falk L','Crotch','F.L.','B.L.','Collar L'];
+const MPAIR=new Set(['D.P.']);
+/* sizes that need more than a number keypad */
+const MTEXT=k=>/sleeve/i.test(k);
+const MOLD={'Bust':'C','Waist':'W','Shoulder':'So','Armhole':'A.H.','Front neck':'N','Back neck':'B.N.','Blouse length':'L','Kurta length':'L','Length':'L','Bottom round':'Bottom'};
+/* sizes saved before Dec 2026 used long names: read them with Mom's labels */
+function measOld(m){const o={};for(const[k,v]of Object.entries(m||{})){if(k==='Sleeve length'||k==='Sleeve round')continue;o[MOLD[k]||k]=v}
+  if(m&&(m['Sleeve length']||m['Sleeve round']))o.Sleeve=(m['Sleeve length']||'')+(m['Sleeve round']?' x '+m['Sleeve round']:'');return o}
 
 const S={clients:{},entries:{},fabrics:{},pieces:{},gold:{},jset:{},jv:'pieces',tab:'clients',cur:null,q:'',period:'month',loaded:0};
 const CFG=window.DESIGN_BOOK_CONFIG||{};const CLOUD=!!(CFG.supabaseUrl&&CFG.supabaseKey);
@@ -317,14 +337,17 @@ const BLANK='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICT
 
 /* ---------- local store (IndexedDB) ---------- */
 const req=q=>new Promise((res,rej)=>{q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)});
-const iget=(st,k)=>req(idb.transaction(st).objectStore(st).get(k));
-const iput=(st,k,v)=>req(idb.transaction(st,'readwrite').objectStore(st).put(v,k));
-const iall=st=>new Promise((res,rej)=>{const out=[],q=idb.transaction(st).objectStore(st).openCursor();q.onsuccess=()=>{const c=q.result;if(c){out.push([c.key,c.value]);c.continue()}else res(out)};q.onerror=()=>rej(q.error)});
+/* iPhone can close the storage connection while the app sits in the background; reopen it once and retry */
+async function dbTry(fn){try{return await fn()}catch(e){try{idb=await idbOpen()}catch(_){throw e}return await fn()}}
+const iget=(st,k)=>dbTry(()=>req(idb.transaction(st).objectStore(st).get(k)));
+const iput=(st,k,v)=>dbTry(()=>req(idb.transaction(st,'readwrite').objectStore(st).put(v,k)));
+const iall=st=>dbTry(()=>new Promise((res,rej)=>{const out=[],q=idb.transaction(st).objectStore(st).openCursor();q.onsuccess=()=>{const c=q.result;if(c){out.push([c.key,c.value]);c.continue()}else res(out)};q.onerror=()=>rej(q.error)}));
+let saveFail=false; /* a change that could not be stored on this phone; blocks sign out until the app restarts */
 function idbOpen(){return new Promise((res,rej)=>{const q=indexedDB.open('designbook',1);q.onupgradeneeded=()=>{const d=q.result;for(const n of ['items','blobs','meta'])d.createObjectStore(n)};q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}
 const COLS=['clients','entries','fabrics','pieces','gold','jset'];
 async function save(col,id,body,deleted){
   const rec={col,id,data:body,mod:Date.now(),deleted:!!deleted,dirty:true};
-  try{await iput('items',col+'/'+id,rec)}catch(_){toast('Could not save on this device. Is storage full?')}
+  try{await iput('items',col+'/'+id,rec)}catch(_){saveFail=true;toast('Not saved on this phone. Close Design Book fully, reopen it and do that again. Do not sign out.','OK');showSync()}
   syncSoon();
 }
 function put(col,id,data){
@@ -361,26 +384,32 @@ const blobOf=e=>getBlob(e.assetId);
 /* ---------- backup and sharing (Supabase) ---------- */
 let syncing=false,again=false,syncT=0,lastOk=0,syncErr='';
 function syncSoon(){clearTimeout(syncT);syncT=setTimeout(sync,1500)}
-async function pending(){let n=0;try{for(const [,v] of await iall('items'))if(v.dirty)n++;for(const [,v] of await iall('blobs'))if(!v.up)n++}catch(_){}return n}
+async function pending(){if(saveFail)return null;let n=0;try{for(const [,v] of await iall('items'))if(v.dirty)n++;for(const [,v] of await iall('blobs'))if(!v.up&&!v.broken)n++}catch(_){return null}return n}
 async function sync(){
   if(!sb)return;
-  if(!signedIn){syncErr='signin';showSync();return}
-  if(!navigator.onLine){syncErr='offline';showSync();return}
+  if(!navigator.onLine){syncErr=signedIn?'offline':'signin';showSync();return}
+  if(!signedIn&&!(await resume())){syncErr='signin';showSync();return}
   if(syncing){again=true;return}
   syncing=true;
   try{
-    for(const [k,v] of await iall('blobs')){
-      if(v.up)continue;
-      const {error}=await sb.storage.from('photos').upload(k+'.jpg',v.blob,{upsert:true,contentType:'image/jpeg'});
-      if(error)throw error;
-      v.up=true;await iput('blobs',k,v);
-    }
+    let failed=null;const fail=e=>{if(/jwt|auth|token/i.test((e&&e.message)||''))throw e;failed=failed||e};
+    /* words first (small, most important), then photos; a row or photo that fails is skipped and tried again next time */
+    const row=([k,v])=>({key:k,col:v.col,data:v.data,mod:v.mod,deleted:v.deleted});
+    const done=async part=>{for(const [k,v] of part){const cur=await iget('items',k);if(cur&&cur.mod===v.mod){cur.dirty=false;await iput('items',k,cur)}}};
     const dirty=(await iall('items')).filter(([,v])=>v.dirty);
     for(let i=0;i<dirty.length;i+=200){
       const part=dirty.slice(i,i+200);
-      const {error}=await sb.from('items').upsert(part.map(([k,v])=>({key:k,col:v.col,data:v.data,mod:v.mod,deleted:v.deleted})));
-      if(error)throw error;
-      for(const [k,v] of part){const cur=await iget('items',k);if(cur&&cur.mod===v.mod){cur.dirty=false;await iput('items',k,cur)}}
+      const {error}=await sb.from('items').upsert(part.map(row));
+      if(!error){await done(part);continue}
+      fail(error);
+      for(const one of part){const r=await sb.from('items').upsert([row(one)]);if(r.error)fail(r.error);else await done([one])}
+    }
+    for(const [k,v] of await iall('blobs')){
+      if(v.up||v.broken)continue;
+      if(!v.blob||v.blob.size===0){v.broken=true;await iput('blobs',k,v);continue} /* nothing left to send */
+      const {error}=await sb.storage.from('photos').upload(k+'.jpg',v.blob,{upsert:true,contentType:'image/jpeg'});
+      if(error){fail(error);continue}
+      v.up=true;await iput('blobs',k,v);
     }
     const jv=await iget('meta','jv');const saved=jv?await iget('meta','cursor'):null;let cur=saved?new Date(new Date(saved).getTime()-120000).toISOString():'1970-01-01T00:00:00Z',changed=false,top=saved||cur;
     for(;;){
@@ -398,9 +427,10 @@ async function sync(){
       if(data.length<500)break;
     }
     await iput('meta','cursor',top);await iput('meta','jv',1);
+    if(failed)throw failed;
     lastOk=Date.now();syncErr='';
     if(changed)render();
-  }catch(e){syncErr=(e&&e.message)||'error';if(/jwt|auth|token/i.test(syncErr))syncErr='signin'}
+  }catch(e){syncErr=(e&&e.message)||'error';if(/jwt|auth|token/i.test(syncErr)){syncErr='signin';signedIn=false}}
   syncing=false;showSync();
   if(again){again=false;syncSoon()}
 }
@@ -408,21 +438,24 @@ let signedIn=false;
 async function showSync(){
   if(!CLOUD){setStatus('');return}
   const n=await pending();
-  if(syncErr==='signin')setStatus(n?`Not backed up: ${n} change${n>1?'s are':' is'} only on this phone. Tap the cloud button to sign in.`:'Not signed in, so nothing is backed up. Tap the cloud button to sign in.');
+  if(n===null)setStatus('Design Book could not read what is saved on this phone. Close it fully and reopen it. Do not sign out.');
+  else if(syncErr==='signin')setStatus(n?`Not backed up: ${n} change${n>1?'s are':' is'} only on this phone. Tap the cloud button to sign in.`:'Not signed in, so nothing is backed up. Tap the cloud button to sign in.');
   else if(syncErr&&n)setStatus(syncErr==='offline'?`No internet. ${n} change${n>1?'s':''} will back up when you are online.`:`Not backed up yet. ${n} change${n>1?'s':''} waiting. Will try again.`);
-  else setStatus('');
+  else setStatus(tabWarn());
 }
+/* Safari can clear a website's saved data after 7 days unused; the home-screen app is kept */
+function tabWarn(){const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);return ios&&navigator.standalone===false?'You opened Design Book in Safari. Open it from the home-screen icon instead, or Safari may clear work saved here.':''}
 function cloudSheet(){
   if(!CLOUD){sheet(`<h2>Backup is not set up yet</h2><p>Right now your work is saved on this device only. When backup is set up, everything is copied safely online and shows on your iPhone, iPad and your partner's phone.</p><div class="sact"><button class="big" data-x>OK</button></div>`,b=>b.querySelector('[data-x]').onclick=closeSheet);return}
-  if(!signedIn){pending().then(n=>sheet(`<h2>Not signed in</h2><p>Nothing is backed up yet. ${n?esc(n+' change'+(n>1?'s are':' is')+' saved on this phone only.'):''} Sign in once and everything is copied online.</p><div class="list"><button data-a="in">Sign in</button><button data-a="x">Close</button></div>`,b=>{b.querySelector('[data-a=x]').onclick=closeSheet;b.querySelector('[data-a=in]').onclick=()=>{closeSheet();showLogin()}}));return}
+  if(!signedIn){pending().then(n=>sheet(`<h2>Not signed in</h2><p>Nothing is backed up yet. ${n===null?'Design Book could not check what is saved on this phone.':n?esc(n+' change'+(n>1?'s are':' is')+' saved on this phone only.'):''} Sign in once and everything is copied online.</p><div class="list"><button data-a="in">Sign in</button><button data-a="x">Close</button></div>`,b=>{b.querySelector('[data-a=x]').onclick=closeSheet;b.querySelector('[data-a=in]').onclick=()=>{closeSheet();showLogin()}}));return}
   pending().then(n=>{
     const when=lastOk?`Last backed up at ${hm(lastOk)}.`:'Not backed up yet on this device.';
-    sheet(`<h2>Backup</h2><p>${esc(when)} ${n?esc(n+' change'+(n>1?'s':'')+' waiting.'):'Everything is backed up.'}</p><p class="hint">Signed in as ${esc(userEmail||'')}</p>
+    sheet(`<h2>Backup</h2><p>${esc(when)} ${n===null?'Could not check this phone. Close Design Book fully and reopen it.':n?esc(n+' change'+(n>1?'s':'')+' waiting.'):'Everything is backed up.'}</p><p class="hint">Signed in as ${esc(userEmail||'')}</p>
     <div class="list"><button data-a="now">Back up now</button><button data-a="file">Save a copy of the list (no photos)</button><button class="danger" data-a="out">Sign out of this device</button><button data-a="x">Close</button></div>`,b=>{
       b.querySelector('[data-a=x]').onclick=closeSheet;
-      b.querySelector('[data-a=now]').onclick=()=>{closeSheet();toast('Backing up…');sync().then(async()=>{const left=await pending();toast(syncErr==='signin'?'Sign in first to back up':syncErr||left?'Could not back up right now. Nothing was lost.':'All backed up')})};
+      b.querySelector('[data-a=now]').onclick=()=>{closeSheet();toast('Backing up…');sync().then(async()=>{const left=await pending();toast(syncErr==='signin'?'Sign in first to back up':syncErr||left!==0?'Could not back up right now. Nothing was lost.':'All backed up')})};
       b.querySelector('[data-a=file]').onclick=async()=>{const all={};for(const c of COLS)all[c]=Object.values(S[c]);await saveFile('design-book-backup.json',new Blob([JSON.stringify(all,null,1)],{type:'application/json'}))};
-      b.querySelector('[data-a=out]').onclick=async()=>{const left=await pending();if(left){closeSheet();sheet(`<h2>Back up first</h2><p>${esc(left+' change'+(left>1?'s are':' is'))} only on this phone. Signing out now would lose ${left>1?'them':'it'}, so Design Book won't sign out until everything is backed up.</p><div class="sact"><button class="big" data-x>OK</button></div>`,b=>b.querySelector('[data-x]').onclick=closeSheet);return}ask('Sign out of this device? Your work stays in the backup.','Sign out',async()=>{await sb.auth.signOut().catch(()=>{});await new Promise(r=>{const q=indexedDB.deleteDatabase('designbook');q.onsuccess=q.onerror=q.onblocked=()=>r()});localStorage.removeItem('db-signed-in');localStorage.removeItem('db-jewel');location.reload()},true)};
+      b.querySelector('[data-a=out]').onclick=async()=>{const left=await pending();if(left!==0){closeSheet();sheet(`<h2>Back up first</h2><p>${left===null?'Design Book could not check what is saved on this phone, so it will not sign out. Close it fully and reopen it.':esc(left+' change'+(left>1?'s are':' is'))+' only on this phone.'} ${left===null?'':`Signing out now would lose ${left>1?'them':'it'}, so Design Book won't sign out until everything is backed up.`}</p><div class="sact"><button class="big" data-x>OK</button></div>`,b=>b.querySelector('[data-x]').onclick=closeSheet);return}ask('Sign out of this device? Your work stays in the backup.','Sign out',async()=>{await sb.auth.signOut().catch(()=>{});await new Promise(r=>{const q=indexedDB.deleteDatabase('designbook');q.onsuccess=q.onerror=q.onblocked=()=>r()});localStorage.removeItem('db-signed-in');localStorage.removeItem('db-jewel');location.reload()},true)};
     });
   });
 }
@@ -530,7 +563,7 @@ function bubble(e){
   if(e.type==='photo'||e.type==='sketch')return`<button class="b pic" data-e="${id}"><img${A(e)} alt="${e.type==='sketch'?'Sketch':'Photo'}" loading="lazy">${e.text?`<p>${esc(e.text)}</p>`:''}<time>${e.type==='sketch'?'Sketch · ':''}${t}</time></button>`;
   if(e.type==='money'){const r=e.assetId;return`<button class="card money ${e.kind==='got'?'got':''}" data-e="${id}">${r?`<img class="rc"${A(e)} alt="Receipt">`:''}<span class="lab">${e.kind==='got'?'Received':'Spent'}</span><b>${esc(rs(e.amount))}</b><span class="w">${esc(e.text||'')}</span><time>${t}</time></button>`}
   if(e.type==='piece'){const th=pieceThumb(e);return`<button class="card jw" data-pc="${esc(e.pid)}">${th?`<img class="th" data-asset="${esc(th)}" src="${BLANK}" alt="">`:`<span class="th gem">${icon('gem')}</span>`}<span class="t"><span class="lab">Jewellery</span><b>${esc(e.name||'Piece')}</b><span class="w">${esc(pieceLine(e))}</span></span></button>`}
-  if(e.type==='meas'){const m=e.m||{};return`<button class="card" data-e="${id}"><span class="lab">${esc(e.garment||'')} sizes, inches</span><dl>${Object.keys(m).map(k=>`<div><dt>${esc(k)}</dt><dd>${esc(m[k])}"</dd></div>`).join('')}</dl>${e.text?`<span class="w">${esc(e.text)}</span>`:''}<time>${t}</time></button>`}
+  if(e.type==='meas'){const m=e.m||{};return`<button class="card" data-e="${id}"><span class="lab">${esc(e.garment||'')} sizes, inches</span><dl>${Object.keys(m).map(k=>`<div><dt>${esc(k)}</dt><dd>${esc(m[k])}${/^[\d.\s/x×,-]+$/.test(String(m[k]))?'"':''}</dd></div>`).join('')}</dl>${e.text?`<span class="w">${esc(e.text)}</span>`:''}<time>${t}</time></button>`}
   return'';
 }
 
@@ -629,17 +662,37 @@ function moneyForm(o,getAsset){
   });
 }
 function measForm(){
-  const prev=entriesOf(S.cur).filter(e=>e.type==='meas').pop();let g=prev?prev.garment:'Blouse';if(!GARMENTS[g])g='Other';
-  const draw=()=>{const old=prev&&prev.garment===g?prev.m:{};sheet(`<h2>Sizes in inches</h2><form id="ms"><label class="f"><span>For</span><select name="g">${Object.keys(GARMENTS).map(k=>`<option ${k===g?'selected':''}>${esc(k)}</option>`).join('')}</select></label>
-  <div class="mgrid">${GARMENTS[g].map(k=>`<label class="f"><span>${esc(k)}</span><input name="${esc(k)}" inputmode="decimal" autocomplete="off" value="${esc(old&&old[k]||'')}"></label>`).join('')}</div>
-  <label class="f"><span>Notes</span><input name="_note" autocomplete="off"></label>
-  ${prev?'<p class="hint">Filled in from last time. Change what is different.</p>':''}
+  const all=entriesOf(S.cur).filter(e=>e.type==='meas');
+  const prev=all[all.length-1];let g=prev?gOf(prev):'Blouse';if(!GARMENTS[g])g='Other';
+  let vals={},keys=[],from=false,note='',focusK=null;
+  const load=()=>{const ps=all.filter(e=>gOf(e)===g);vals={};ps.forEach(p=>Object.assign(vals,measOld(p.m)));from=ps.length>0;
+    /* The form learns: any size name saved for this garment, for any client, becomes a ready box for everyone. */
+    const seen=[];Object.values(S.entries).forEach(e=>{if(e.type==='meas'&&gOf(e)===g)Object.keys(measOld(e.m)).forEach(k=>{if(!seen.includes(k))seen.push(k)})});
+    keys=[];GARMENTS[g].concat(Object.keys(vals),seen).forEach(k=>{if(k&&!keys.includes(k))keys.push(k)})};
+  const field=(k,i)=>{const v=String(vals[k]??'');
+    if(MPAIR.has(k)){const[x,y]=v.split(/\s*[x×X*]\s*/);return`<label class="f mpair"><span>${esc(k)}</span><span class="pr"><input name="m${i}" inputmode="decimal" autocomplete="off" value="${esc(x||'')}" aria-label="${esc(k)} first number"><i>x</i><input name="m${i}b" inputmode="decimal" autocomplete="off" value="${esc(y||'')}" aria-label="${esc(k)} second number"></span></label>`}
+    const t=MTEXT(k)||/[^0-9.\s]/.test(v);return`<label class="f${MTEXT(k)?' wide':''}"><span>${esc(k)}</span><input name="m${i}" inputmode="${t?'text':'decimal'}" autocomplete="off" value="${esc(v)}"></label>`};
+  const grab=f=>{keys.forEach((k,i)=>{const x=String(f.elements['m'+i]?.value??'').trim();
+    if(MPAIR.has(k)){const y=String(f.elements['m'+i+'b']?.value??'').trim();vals[k]=x&&y?x+' x '+y:(x||(y?'x '+y:''))}else vals[k]=x});note=f.elements._note.value};
+  const draw=()=>{const more=MEXTRA.filter(k=>!keys.includes(k));
+    sheet(`<h2>Sizes in inches</h2><form id="ms"><label class="f"><span>For</span><select name="g">${Object.keys(GARMENTS).map(k=>`<option ${k===g?'selected':''}>${esc(k)}</option>`).join('')}</select></label>
+  <div class="mgrid">${keys.map(field).join('')}</div>
+  <p class="hint">Add a size</p><div class="pills">${more.map(k=>`<button type="button" class="pill" data-add="${esc(k)}">+ ${esc(k)}</button>`).join('')}</div>
+  <div class="addk"><input name="_newk" autocomplete="off" placeholder="Another size, e.g. Front L" aria-label="Name of another size"><button type="button" class="pill" data-addk>Add</button></div>
+  <label class="f"><span>Notes</span><input name="_note" autocomplete="off" value="${esc(note)}"></label>
+  ${from?'<p class="hint">Filled in with the latest of each size. Change what is different.</p>':''}
   <div class="sact"><button type="button" class="big alt" data-x>Cancel</button><button class="big">Save sizes</button></div></form>`,b=>{
-    b.querySelector('select').onchange=e=>{g=e.target.value;draw()};
+    const f=b.querySelector('#ms');const add=k=>{if(!k||keys.includes(k))return;grab(f);keys.push(k);focusK=k;draw()};
+    f.elements.g.onchange=e=>{g=e.target.value;note=f.elements._note.value;load();draw()};
+    b.querySelectorAll('[data-add]').forEach(x=>x.onclick=()=>add(x.dataset.add));
+    b.querySelector('[data-addk]').onclick=()=>add(f.elements._newk.value.trim());
+    f.elements._newk.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();add(f.elements._newk.value.trim())}};
     b.querySelector('[data-x]').onclick=closeSheet;
-    b.querySelector('#ms').onsubmit=ev=>{ev.preventDefault();const m={};for(const k of GARMENTS[g]){const v=String(ev.target.elements[k].value).trim();if(v)m[k]=v}
-      if(!Object.keys(m).length)return;closeSheet();addEntry({type:'meas',garment:g,m,text:ev.target._note.value.trim()})};
-  })};draw();
+    if(focusK){const n=f.elements['m'+keys.indexOf(focusK)];focusK=null;if(n){n.focus();n.scrollIntoView&&n.scrollIntoView({block:'center'})}}
+    f.onsubmit=ev=>{ev.preventDefault();grab(f);const m={};for(const k of keys)if(vals[k])m[k]=vals[k];
+      if(!Object.keys(m).length)return;closeSheet();addEntry({type:'meas',garment:g,m,text:note.trim()})};
+  })};
+  load();draw();
 }
 
 /* ---------- fabrics ---------- */
@@ -868,8 +921,10 @@ function calcPiece(p){
   o.panCheck=o.price>=200000;
   /* the client's bill: no GST lines (Gazal, Dec 17) */
   o.bill={gold:o.goldCost,stones:o.stoneValue,hallmarking:o.extras.hallmarking||0};
-  o.bill.making=o.price-o.bill.gold-o.bill.stones-o.bill.hallmarking;
   o.bill.total=Math.round(o.price);
+  /* round each printed line, and let making take the remainder, so the lines add up exactly to the total */
+  o.bill.gold=o.bill.gold>0.5?Math.round(o.bill.gold):0;o.bill.stones=Math.round(o.bill.stones||0);o.bill.hallmarking=Math.round(o.bill.hallmarking||0);
+  o.bill.making=o.bill.total-o.bill.gold-o.bill.stones-o.bill.hallmarking;
   /* payments */
   o.paid=(p.payments||[]).reduce((a,x)=>a+(num(x.amount)||0),0);
   o.due=o.bill.total-o.paid;
@@ -884,7 +939,7 @@ function inWords(n){
   const three=x=>(x>=100?a[Math.floor(x/100)]+' hundred'+(x%100?' ':''):'')+(x%100?two(x%100):'');
   const parts=[];const cr=Math.floor(n/1e7),lk=Math.floor(n/1e5)%100,th=Math.floor(n/1e3)%100,rest=n%1000;
   if(cr)parts.push(three(cr)+' crore');if(lk)parts.push(two(lk)+' lakh');if(th)parts.push(two(th)+' thousand');if(rest)parts.push(three(rest));
-  const s=parts.join(' ')+' rupees only';return s[0].toUpperCase()+s.slice(1);
+  const s=parts.join(' ')+(n===1?' rupee only':' rupees only');return s[0].toUpperCase()+s.slice(1);
 }
 /* bill numbers: one series per financial year, April to March, e.g. 2026-27/001 */
 function fyOf(d){const x=d?new Date(d):new Date();const y=x.getMonth()>=3?x.getFullYear():x.getFullYear()-1;return y+'-'+String((y+1)%100).padStart(2,'0')}
@@ -988,7 +1043,7 @@ function drawPiece(){
   const m=$('#pMain');m.innerHTML=h;bindPiece(m);refreshPiece();hydrate(m);
 }
 function bindPiece(m){
-  m.querySelectorAll('details.step').forEach(d=>d.addEventListener('toggle',()=>{d.open?open.add(d.dataset.step):open.delete(d.dataset.step);if(d.open&&d.dataset.step==='bill'&&!P.invoiceNo){P.invoiceNo=nextInvoice(Object.values(S.pieces).filter(x=>x.id!==P.id),Date.now());P.billDate=new Date().toISOString().slice(0,10);m.querySelector('[data-k=invoiceNo]').value=P.invoiceNo;m.querySelector('[data-k=billDate]').value=P.billDate;laterSave()}}));
+  m.querySelectorAll('details.step').forEach(d=>{d.querySelector('summary').addEventListener('click',()=>{d._tap=true});d.addEventListener('toggle',()=>{d.open?open.add(d.dataset.step):open.delete(d.dataset.step);const tap=d._tap;d._tap=false;if(d.open&&tap&&d.dataset.step==='bill'&&!P.invoiceNo){P.invoiceNo=nextInvoice(Object.values(S.pieces).filter(x=>x.id!==P.id),Date.now());P.billDate=new Date().toISOString().slice(0,10);m.querySelector('[data-k=invoiceNo]').value=P.invoiceNo;m.querySelector('[data-k=billDate]').value=P.billDate;laterSave()}})});
   m.querySelectorAll('[data-k]').forEach(n=>n.addEventListener('input',()=>{setK(P,n.dataset.k,n.value);if(n.dataset.k==='name')$('#pName').textContent=n.value||'Piece';refreshPiece();laterSave()}));
   m.querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>{const k=b.dataset.pk,v=b.dataset.v;setK(P,k,getK(P,k)===v&&!/from$|status$/.test(k)?'':v);savePiece();keepScroll(drawPiece)});
   const on=(sel,fn)=>m.querySelectorAll(sel).forEach(b=>b.onclick=()=>fn(b));
@@ -1163,7 +1218,7 @@ function showHelp(){sheet(`<h2>How to use Design Book</h2><ol class="guide">
 <li><b>Draw:</b> tap Draw and draw with the pencil or your finger. Tap the tick at the top to save.</li>
 <li><b>Colour with fabric:</b> first add fabric photos in the Fabrics tab. In a drawing, tap Fill with fabric, choose a fabric, then tap inside a shape. Tap the arrow at the top to undo.</li>
 <li><b>Paper drawing:</b> take a Photo of it, tap the photo, then tap Colour it in with fabric.</li>
-<li><b>Sizes:</b> tap Sizes, fill in the inches and tap Save sizes. Next time it fills in the old sizes for you.</li>
+<li><b>Sizes:</b> tap Sizes, pick what it is for and fill in the inches, with the same names as in your book. Sleeve and D.P. have two boxes, like 21 x 7. Tap a + button to add Yoke, N.R. or any other size. A size you add once shows as a box for every client after that. Next time it fills in the old sizes for you.</li>
 <li><b>Money:</b> type it like a message, for example lace 450 or got 5000 advance. Or tap Receipt, take a photo of the bill, type the amount and tap Save.</li>
 <li><b>Send to tailor:</b> tap a picture, then Send to tailor, then choose WhatsApp. If WhatsApp does not show, tap More in the list.</li>
 <li class="jw-only"${jewelOk?'':' hidden'}><b>Jewellery:</b> open the Jewellery tab, tap the yellow +, pick the client and name the piece. Fill each part as it happens: the gold given to the karigar, the stones, the weights when it comes back, the costs. The app works out pure gold, the karigar's balance, the price and the bill. Tap Send bill on WhatsApp.</li>
@@ -1181,6 +1236,9 @@ async function loadLocal(){
   for(const [,v] of await iall('items'))if(!v.deleted&&m[v.col])m[v.col][v.id]={...v.data,id:v.id};
   Object.assign(S,m);render();
 }
+/* try to get the saved sign-in back (after being offline); true if signed in */
+async function resume(){if(!sb)return false;try{const {data}=await sb.auth.getSession();const s=data&&data.session;if(s){signedIn=true;userEmail=s.user&&s.user.email||userEmail;$('#vLogin').hidden=true;checkJewel();return true}}catch(_){}
+  if(localStorage.getItem('db-signed-in')&&navigator.onLine&&$('#vLogin').hidden&&!resume.asked){resume.asked=true;showLogin()}return false}
 function showLogin(){
   $('#vLogin').hidden=false;
   $('#loginLater').onclick=()=>{$('#vLogin').hidden=true;showSync()};
@@ -1202,9 +1260,10 @@ function showLogin(){
   const {data}=await sb.auth.getSession().catch(()=>({data:{}}));
   const sess=data&&data.session;
   if(sess){signedIn=true;userEmail=sess.user&&sess.user.email||'';sync();checkJewel()}
+  else if(localStorage.getItem('db-signed-in')&&!navigator.onLine){signedIn=false;syncErr='offline';showSync()} /* will sign back in by itself when online */
   else if(localStorage.getItem('db-signed-in')){signedIn=false;syncErr='signin';showSync();showLogin()}
   else showLogin();
-  sb.auth.onAuthStateChange((ev,s2)=>{if(s2){signedIn=true;userEmail=s2.user&&s2.user.email||userEmail}});
+  sb.auth.onAuthStateChange((ev,s2)=>{if(s2){signedIn=true;userEmail=s2.user&&s2.user.email||userEmail;$('#vLogin').hidden=true}else if(ev==='SIGNED_OUT'){signedIn=false;syncErr='signin';showSync()}});
   addEventListener('online',syncSoon);
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync()});
   setInterval(()=>{if(document.visibilityState==='visible')sync()},60000);
