@@ -29,6 +29,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .view{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--bg)}
 .view[hidden]{display:none}
+#vLogin{z-index:18}
+.link{background:none;border:0;color:var(--mute);text-decoration:underline;font:inherit;padding:8px}
 header.top{background:var(--bar);color:var(--barink);padding:calc(10px + var(--safe-t)) 12px 10px;display:flex;align-items:center;gap:10px;min-height:60px}
 header.top h1{font-size:23px;margin:0;font-weight:700;flex:1;line-height:1.1}
 header.top h1 small{display:block;font-size:13px;font-weight:400;opacity:.8}
@@ -216,6 +218,7 @@ label.f .u input{border:0;background:none;flex:1;height:48px}
     <label class="f"><span>Password</span><input name="pw" type="password" autocomplete="current-password" required></label>
     <p class="hint" id="loginMsg"></p>
     <div class="sact"><button class="big">Sign in</button></div>
+    <p style="text-align:center;margin-top:18px"><button type="button" class="link" id="loginLater">Not now: keep working on this phone only</button></p>
   </form></main>
 </section>
 
@@ -360,7 +363,8 @@ let syncing=false,again=false,syncT=0,lastOk=0,syncErr='';
 function syncSoon(){clearTimeout(syncT);syncT=setTimeout(sync,1500)}
 async function pending(){let n=0;try{for(const [,v] of await iall('items'))if(v.dirty)n++;for(const [,v] of await iall('blobs'))if(!v.up)n++}catch(_){}return n}
 async function sync(){
-  if(!sb||!signedIn)return;
+  if(!sb)return;
+  if(!signedIn){syncErr='signin';showSync();return}
   if(!navigator.onLine){syncErr='offline';showSync();return}
   if(syncing){again=true;return}
   syncing=true;
@@ -404,20 +408,21 @@ let signedIn=false;
 async function showSync(){
   if(!CLOUD){setStatus('');return}
   const n=await pending();
-  if(syncErr==='signin')setStatus('Please sign in again to keep backing up. Tap the cloud button.');
+  if(syncErr==='signin')setStatus(n?`Not backed up: ${n} change${n>1?'s are':' is'} only on this phone. Tap the cloud button to sign in.`:'Not signed in, so nothing is backed up. Tap the cloud button to sign in.');
   else if(syncErr&&n)setStatus(syncErr==='offline'?`No internet. ${n} change${n>1?'s':''} will back up when you are online.`:`Not backed up yet. ${n} change${n>1?'s':''} waiting. Will try again.`);
   else setStatus('');
 }
 function cloudSheet(){
   if(!CLOUD){sheet(`<h2>Backup is not set up yet</h2><p>Right now your work is saved on this device only. When backup is set up, everything is copied safely online and shows on your iPhone, iPad and your partner's phone.</p><div class="sact"><button class="big" data-x>OK</button></div>`,b=>b.querySelector('[data-x]').onclick=closeSheet);return}
+  if(!signedIn){pending().then(n=>sheet(`<h2>Not signed in</h2><p>Nothing is backed up yet. ${n?esc(n+' change'+(n>1?'s are':' is')+' saved on this phone only.'):''} Sign in once and everything is copied online.</p><div class="list"><button data-a="in">Sign in</button><button data-a="x">Close</button></div>`,b=>{b.querySelector('[data-a=x]').onclick=closeSheet;b.querySelector('[data-a=in]').onclick=()=>{closeSheet();showLogin()}}));return}
   pending().then(n=>{
     const when=lastOk?`Last backed up at ${hm(lastOk)}.`:'Not backed up yet on this device.';
     sheet(`<h2>Backup</h2><p>${esc(when)} ${n?esc(n+' change'+(n>1?'s':'')+' waiting.'):'Everything is backed up.'}</p><p class="hint">Signed in as ${esc(userEmail||'')}</p>
     <div class="list"><button data-a="now">Back up now</button><button data-a="file">Save a copy of the list (no photos)</button><button class="danger" data-a="out">Sign out of this device</button><button data-a="x">Close</button></div>`,b=>{
       b.querySelector('[data-a=x]').onclick=closeSheet;
-      b.querySelector('[data-a=now]').onclick=()=>{closeSheet();toast('Backing up…');sync().then(()=>toast(syncErr?'Could not back up right now':'All backed up'))};
+      b.querySelector('[data-a=now]').onclick=()=>{closeSheet();toast('Backing up…');sync().then(async()=>{const left=await pending();toast(syncErr==='signin'?'Sign in first to back up':syncErr||left?'Could not back up right now. Nothing was lost.':'All backed up')})};
       b.querySelector('[data-a=file]').onclick=async()=>{const all={};for(const c of COLS)all[c]=Object.values(S[c]);await saveFile('design-book-backup.json',new Blob([JSON.stringify(all,null,1)],{type:'application/json'}))};
-      b.querySelector('[data-a=out]').onclick=()=>ask(n?`${n} change${n>1?'s are':' is'} not backed up yet and would be lost. Sign out anyway?`:'Sign out of this device? Your work stays in the backup.','Sign out',async()=>{await sb.auth.signOut().catch(()=>{});await new Promise(r=>{const q=indexedDB.deleteDatabase('designbook');q.onsuccess=q.onerror=q.onblocked=()=>r()});localStorage.removeItem('db-signed-in');localStorage.removeItem('db-jewel');location.reload()},true);
+      b.querySelector('[data-a=out]').onclick=async()=>{const left=await pending();if(left){closeSheet();sheet(`<h2>Back up first</h2><p>${esc(left+' change'+(left>1?'s are':' is'))} only on this phone. Signing out now would lose ${left>1?'them':'it'}, so Design Book won't sign out until everything is backed up.</p><div class="sact"><button class="big" data-x>OK</button></div>`,b=>b.querySelector('[data-x]').onclick=closeSheet);return}ask('Sign out of this device? Your work stays in the backup.','Sign out',async()=>{await sb.auth.signOut().catch(()=>{});await new Promise(r=>{const q=indexedDB.deleteDatabase('designbook');q.onsuccess=q.onerror=q.onblocked=()=>r()});localStorage.removeItem('db-signed-in');localStorage.removeItem('db-jewel');location.reload()},true)};
     });
   });
 }
@@ -1178,6 +1183,7 @@ async function loadLocal(){
 }
 function showLogin(){
   $('#vLogin').hidden=false;
+  $('#loginLater').onclick=()=>{$('#vLogin').hidden=true;showSync()};
   $('#loginF').onsubmit=async ev=>{ev.preventDefault();const f=ev.target,msg=$('#loginMsg');msg.textContent='Signing in…';
     const {data,error}=await sb.auth.signInWithPassword({email:f.elements.email.value.trim(),password:f.elements.pw.value});
     if(error){msg.textContent=navigator.onLine?'That email or password did not work. Check them and try again.':'No internet. Connect to Wi-Fi and try again.';return}
