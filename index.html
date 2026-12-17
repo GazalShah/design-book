@@ -135,6 +135,52 @@ label.f textarea{height:80px;padding:10px 12px}
 .hint{font-size:14px;color:var(--mute);padding:0 4px}
 #toast{position:fixed;left:50%;bottom:calc(150px + var(--safe-b));transform:translateX(-50%);background:#1b1c2e;color:#fff;padding:10px 16px;border-radius:22px;z-index:40;display:flex;gap:14px;align-items:center;max-width:92vw;font-size:15px;box-shadow:0 4px 16px rgba(0,0,0,.3)}
 #toast[hidden]{display:none}#toast button{color:var(--tape);font-weight:700}
+/* jewellery */
+#vPiece{z-index:15}
+.th{width:48px;height:48px;border-radius:10px;object-fit:cover;flex:none;background:var(--bub)}
+.th.gem{display:grid;place-items:center;color:var(--bar)}
+.step{background:var(--panel);border:1px solid var(--line);border-radius:14px;margin:10px 12px}
+.step summary{list-style:none;display:flex;align-items:center;gap:8px;padding:14px 16px;min-height:56px;cursor:pointer}
+.step summary::-webkit-details-marker{display:none}
+.step summary b{flex:1;font-size:18px;font-weight:600}
+.step summary::after{content:"";width:10px;height:10px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);margin:-4px 4px 0}
+.step[open] summary::after{transform:rotate(-135deg);margin-top:4px}
+.ss{color:var(--mute);font-size:15px;white-space:nowrap}
+.sb{padding:0 16px 14px}
+.sb h3{font-size:17px;margin:16px 0 0}
+.f .fl,label.f>span:first-child{display:block;font-size:15px;color:var(--mute);margin-bottom:4px}
+div.f{margin:10px 0}
+.u{display:flex;align-items:center;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+label.f .u input{border:0;background:none;flex:1;height:48px}
+.u i{font-style:normal;color:var(--mute);padding:0 12px}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pills .pill{height:44px;font-size:16px}
+.lot{border-top:1px solid var(--line);padding-top:6px;margin-top:6px}
+.lot:first-child{border-top:0;margin-top:0}
+.lh{display:flex;justify-content:space-between;align-items:center}
+.lk{color:var(--spent);font-size:15px;padding:8px}
+.big.sm{height:44px;font-size:16px;margin:8px 0}
+.res{margin:6px 0}
+.res:empty{display:none}
+.rl{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px dotted var(--line)}
+.rl span{color:var(--mute)}.rl b{font-weight:600;white-space:nowrap}
+.rl.big span{color:var(--ink);font-weight:600}.rl.big b{font-size:21px}
+.ok{color:var(--got);margin:6px 0}.warn{color:var(--spent);margin:6px 0;font-weight:500}
+.pstrip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:12px 12px 0}
+.pstrip div{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px 12px}
+.pstrip span{font-size:13px;color:var(--mute);display:block}.pstrip b{font-size:clamp(16px,5vw,22px);white-space:nowrap}
+.ph2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.phs{display:flex;flex-wrap:wrap;gap:8px}
+.phb{width:88px;height:88px;border-radius:12px;overflow:hidden;background:var(--bub)}
+.phb img{width:100%;height:100%;object-fit:cover;display:block}
+.phb.add{display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--bar);border:2px dashed var(--line);background:none;font-size:14px}
+.payr{display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px dotted var(--line)}.payr b{flex:1}
+.kcard{background:var(--panel);border:1px solid var(--line);border-radius:14px;margin:10px 12px;padding:10px 14px}
+.kh{display:flex;align-items:baseline;gap:8px}.kh b:first-child{flex:1;font-size:18px}.kh span{color:var(--mute);font-size:14px}.kb{font-size:20px}
+.kl{display:flex;gap:10px;width:100%;padding:8px 0;border-top:1px dotted var(--line);text-align:left}.kl span:first-child{color:var(--mute);font-size:14px;min-width:70px}.kl .t{flex:1}
+.card.jw{display:flex;gap:10px;align-items:center;border-left:6px solid var(--tape)}
+.card.jw .t{flex:1}.card.jw b{display:block;font-size:18px}
+[hidden]{display:none!important}
 @media(prefers-reduced-motion:no-preference){.b,.card{animation:pop .18s ease-out}@keyframes pop{from{opacity:0;transform:translateY(6px)}}}
 </style>
 </head>
@@ -156,6 +202,7 @@ label.f textarea{height:80px;padding:10px 12px}
 <symbol id="i-more" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></symbol>
 <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></symbol>
 <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18h10a4 4 0 00.5-8 6 6 0 00-11.5 1.5A3.3 3.3 0 007 18z"/></symbol>
+<symbol id="i-gem" viewBox="0 0 24 24"><path d="M6 3h12l3 6-9 12L3 9z"/><path d="M3 9h18M9 3l3 18M15 3l-3 18"/></symbol>
 <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 015 .5c0 2-2.5 2-2.5 4"/><path d="M12 17.5v.01"/></symbol>
 </svg>
 
@@ -182,6 +229,7 @@ label.f textarea{height:80px;padding:10px 12px}
   <nav class="tabs" role="tablist">
     <button role="tab" data-tab="clients" aria-selected="true"><svg class="i"><use href="#i-user"/></svg>Clients</button>
     <button role="tab" data-tab="fabrics" aria-selected="false"><svg class="i"><use href="#i-spool"/></svg>Fabrics</button>
+    <button role="tab" data-tab="jewel" aria-selected="false" class="jw-only" hidden><svg class="i"><use href="#i-gem"/></svg>Jewellery</button>
     <button role="tab" data-tab="money" aria-selected="false"><svg class="i"><use href="#i-rupee"/></svg>Money</button>
   </nav>
 </section>
@@ -201,6 +249,7 @@ label.f textarea{height:80px;padding:10px 12px}
       <button id="tSketch"><svg class="i"><use href="#i-pen"/></svg>Draw</button>
       <button id="tMeas"><svg class="i"><use href="#i-tape"/></svg>Sizes</button>
       <button id="tReceipt"><svg class="i"><use href="#i-rcpt"/></svg>Receipt</button>
+      <button id="tJewel" class="jw-only" hidden><svg class="i"><use href="#i-gem"/></svg>Jewellery</button>
       <button id="tMoney"><svg class="i"><use href="#i-rupee"/></svg>Money</button>
     </div>
     <div class="msg">
@@ -229,6 +278,16 @@ label.f textarea{height:80px;padding:10px 12px}
   </div>
 </section>
 
+<!-- One jewellery piece -->
+<section class="view" id="vPiece" hidden>
+  <header class="top">
+    <button class="ib" id="pBack" aria-label="Back"><svg class="i"><use href="#i-back"/></svg></button>
+    <h1><span id="pName"></span><small id="pSub"></small></h1>
+  </header>
+  <div class="tape"></div>
+  <main id="pMain"></main>
+</section>
+
 <div id="viewer" hidden><img alt=""><button class="ib" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div>
 <div id="sheet" hidden><div class="box" role="dialog" aria-modal="true"></div></div>
 <div id="toast" hidden><span></span><button></button></div>
@@ -247,7 +306,7 @@ const avColor=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;
 const initial=s=>(String(s||'?').trim()[0]||'?').toUpperCase();
 const GARMENTS={Blouse:['Bust','Waist','Shoulder','Armhole','Sleeve length','Sleeve round','Front neck','Back neck','Blouse length'],Kurta:['Bust','Waist','Hip','Shoulder','Armhole','Sleeve length','Sleeve round','Front neck','Back neck','Kurta length'],'Salwar / Pant':['Waist','Hip','Thigh','Knee','Bottom round','Length'],Lehenga:['Waist','Hip','Length','Flare'],Other:['Bust','Waist','Hip','Shoulder','Length']};
 
-const S={clients:{},entries:{},fabrics:{},tab:'clients',cur:null,q:'',period:'month',loaded:0};
+const S={clients:{},entries:{},fabrics:{},pieces:{},gold:{},jset:{},jv:'pieces',tab:'clients',cur:null,q:'',period:'month',loaded:0};
 const CFG=window.DESIGN_BOOK_CONFIG||{};const CLOUD=!!(CFG.supabaseUrl&&CFG.supabaseKey);
 let sb=null,idb=null;
 const urlc=new Map();
@@ -259,7 +318,7 @@ const iget=(st,k)=>req(idb.transaction(st).objectStore(st).get(k));
 const iput=(st,k,v)=>req(idb.transaction(st,'readwrite').objectStore(st).put(v,k));
 const iall=st=>new Promise((res,rej)=>{const out=[],q=idb.transaction(st).objectStore(st).openCursor();q.onsuccess=()=>{const c=q.result;if(c){out.push([c.key,c.value]);c.continue()}else res(out)};q.onerror=()=>rej(q.error)});
 function idbOpen(){return new Promise((res,rej)=>{const q=indexedDB.open('designbook',1);q.onupgradeneeded=()=>{const d=q.result;for(const n of ['items','blobs','meta'])d.createObjectStore(n)};q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}
-const COLS=['clients','entries','fabrics'];
+const COLS=['clients','entries','fabrics','pieces','gold','jset'];
 async function save(col,id,body,deleted){
   const rec={col,id,data:body,mod:Date.now(),deleted:!!deleted,dirty:true};
   try{await iput('items',col+'/'+id,rec)}catch(_){toast('Could not save on this device. Is storage full?')}
@@ -289,8 +348,8 @@ function hydrate(root){
   (root||document).querySelectorAll('img[data-asset]').forEach(im=>{const id=im.dataset.asset;if(urlc.has(id)){im.src=urlc.get(id);return}getUrl(id).then(u=>{im.src=u}).catch(()=>{})});
   (root||document).querySelectorAll('[data-bgasset]').forEach(el=>{getUrl(el.dataset.bgasset).then(u=>{el.style.backgroundImage=`url("${u}")`}).catch(()=>{})});
 }
-async function upload(blob){
-  const id=uid();urlc.set(id,URL.createObjectURL(blob));
+async function upload(blob,prefix){
+  const id=(prefix||'')+uid();urlc.set(id,URL.createObjectURL(blob));
   try{await iput('blobs',id,{blob,up:false})}catch(_){toast('Could not keep this photo on the device')}
   syncSoon();return{assetId:id};
 }
@@ -319,7 +378,7 @@ async function sync(){
       if(error)throw error;
       for(const [k,v] of part){const cur=await iget('items',k);if(cur&&cur.mod===v.mod){cur.dirty=false;await iput('items',k,cur)}}
     }
-    const saved=await iget('meta','cursor');let cur=saved?new Date(new Date(saved).getTime()-120000).toISOString():'1970-01-01T00:00:00Z',changed=false,top=saved||cur;
+    const jv=await iget('meta','jv');const saved=jv?await iget('meta','cursor'):null;let cur=saved?new Date(new Date(saved).getTime()-120000).toISOString():'1970-01-01T00:00:00Z',changed=false,top=saved||cur;
     for(;;){
       const {data,error}=await sb.from('items').select('key,col,data,mod,deleted,server_at').gt('server_at',cur).order('server_at').limit(500);
       if(error)throw error;
@@ -334,7 +393,7 @@ async function sync(){
       }
       if(data.length<500)break;
     }
-    await iput('meta','cursor',top);
+    await iput('meta','cursor',top);await iput('meta','jv',1);
     lastOk=Date.now();syncErr='';
     if(changed)render();
   }catch(e){syncErr=(e&&e.message)||'error';if(/jwt|auth|token/i.test(syncErr))syncErr='signin'}
@@ -358,7 +417,7 @@ function cloudSheet(){
       b.querySelector('[data-a=x]').onclick=closeSheet;
       b.querySelector('[data-a=now]').onclick=()=>{closeSheet();toast('Backing up…');sync().then(()=>toast(syncErr?'Could not back up right now':'All backed up'))};
       b.querySelector('[data-a=file]').onclick=async()=>{const all={};for(const c of COLS)all[c]=Object.values(S[c]);await saveFile('design-book-backup.json',new Blob([JSON.stringify(all,null,1)],{type:'application/json'}))};
-      b.querySelector('[data-a=out]').onclick=()=>ask(n?`${n} change${n>1?'s are':' is'} not backed up yet and would be lost. Sign out anyway?`:'Sign out of this device? Your work stays in the backup.','Sign out',async()=>{await sb.auth.signOut().catch(()=>{});await new Promise(r=>{const q=indexedDB.deleteDatabase('designbook');q.onsuccess=q.onerror=q.onblocked=()=>r()});localStorage.removeItem('db-signed-in');location.reload()},true);
+      b.querySelector('[data-a=out]').onclick=()=>ask(n?`${n} change${n>1?'s are':' is'} not backed up yet and would be lost. Sign out anyway?`:'Sign out of this device? Your work stays in the backup.','Sign out',async()=>{await sb.auth.signOut().catch(()=>{});await new Promise(r=>{const q=indexedDB.deleteDatabase('designbook');q.onsuccess=q.onerror=q.onblocked=()=>r()});localStorage.removeItem('db-signed-in');localStorage.removeItem('db-jewel');location.reload()},true);
     });
   });
 }
@@ -405,10 +464,11 @@ function render(){
 function renderHome(){
   const m=$('#homeMain');
   document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===S.tab));
-  $('#homeSub').textContent={clients:'Clients',fabrics:'Fabrics',money:'Money'}[S.tab];
-  $('#fab').hidden=S.tab==='money';
+  $('#homeSub').textContent={clients:'Clients',fabrics:'Fabrics',jewel:'Jewellery',money:'Money'}[S.tab];
+  $('#fab').hidden=S.tab==='money'||(S.tab==='jewel'&&S.jv==='karigar');
   if(S.tab==='clients')return renderClients(m);
   if(S.tab==='fabrics')return renderFabrics(m);
+  if(S.tab==='jewel')return renderJewel(m);
   renderMoney(m);
 }
 function renderClients(m){
@@ -437,6 +497,7 @@ function renderMoney(m){
   const pr=gt-sp;
   m.innerHTML=`<div class="seg" role="group" aria-label="Period"><button data-p="month" aria-pressed="${S.period==='month'}">This month</button><button data-p="all" aria-pressed="${S.period==='all'}">All time</button></div>
   <div class="sum"><div><span>Received</span><b class="pos">${esc(rs(gt))}</b></div><div><span>Spent</span><b class="neg">${esc(rs(sp))}</b></div><div><span>Profit</span><b class="${pr>=0?'pos':'neg'}">${pr<0?'−':''}${esc(rs(Math.abs(pr)))}</b></div></div>
+  ${jewelOk?jewelMoney():''}
   ${rows||'<p class="empty">No money noted yet. In a client\'s page, type something like "lace 450" or tap Receipt.</p>'}
   ${es.length?`<div class="acts"><button class="big alt" id="csvCopy">Copy for accounts</button><button class="big alt" id="csvSave">Save as spreadsheet</button></div>`:''}`;
   m.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{S.period=b.dataset.p;renderMoney(m)});
@@ -449,11 +510,12 @@ function renderChat(){
   const c=S.clients[S.cur];if(!c){closeChat();return}
   $('#chatName').textContent=c.name;$('#chatAv').textContent=initial(c.name);$('#chatAv').style.background=avColor(c.name);
   const main=$('#chatMain'),near=main.scrollHeight-main.scrollTop-main.clientHeight<120;
-  const es=entriesOf(c.id);let last='',h='';
+  const es=entriesOf(c.id).concat(jewelOk?piecesOf(c.id).map(p=>({...p,type:'piece',pid:p.id})):[]).sort((a,b)=>a.at-b.at);let last='',h='';
   if(!es.length)h=`<div class="empty"><p>Add a photo, a drawing or sizes for ${esc(c.name)} with the buttons below. Type money like "fabric 1200" or "got 5000 advance" and it is added to the Money tab.</p></div>`;
   for(const e of es){const k=dayKey(e.at);if(k!==last){h+=`<div class="day">${esc(dayLabel(e.at))}</div>`;last=k}h+=bubble(e)}
   $('#tl').innerHTML=h;
   $('#tl').querySelectorAll('[data-e]').forEach(n=>n.onclick=()=>entryMenu(n.dataset.e));
+  $('#tl').querySelectorAll('[data-pc]').forEach(n=>n.onclick=()=>openPiece(n.dataset.pc));
   hydrate($('#tl'));
   if(near||S.jump){main.scrollTop=main.scrollHeight;S.jump=false;setTimeout(()=>{main.scrollTop=main.scrollHeight},300)}
 }
@@ -462,13 +524,14 @@ function bubble(e){
   if(e.type==='note')return`<button class="b" data-e="${id}"><p>${esc(e.text)}</p><time>${t}</time></button>`;
   if(e.type==='photo'||e.type==='sketch')return`<button class="b pic" data-e="${id}"><img${A(e)} alt="${e.type==='sketch'?'Sketch':'Photo'}" loading="lazy">${e.text?`<p>${esc(e.text)}</p>`:''}<time>${e.type==='sketch'?'Sketch · ':''}${t}</time></button>`;
   if(e.type==='money'){const r=e.assetId;return`<button class="card money ${e.kind==='got'?'got':''}" data-e="${id}">${r?`<img class="rc"${A(e)} alt="Receipt">`:''}<span class="lab">${e.kind==='got'?'Received':'Spent'}</span><b>${esc(rs(e.amount))}</b><span class="w">${esc(e.text||'')}</span><time>${t}</time></button>`}
+  if(e.type==='piece'){const th=pieceThumb(e);return`<button class="card jw" data-pc="${esc(e.pid)}">${th?`<img class="th" data-asset="${esc(th)}" src="${BLANK}" alt="">`:`<span class="th gem">${icon('gem')}</span>`}<span class="t"><span class="lab">Jewellery</span><b>${esc(e.name||'Piece')}</b><span class="w">${esc(pieceLine(e))}</span></span></button>`}
   if(e.type==='meas'){const m=e.m||{};return`<button class="card" data-e="${id}"><span class="lab">${esc(e.garment||'')} sizes, inches</span><dl>${Object.keys(m).map(k=>`<div><dt>${esc(k)}</dt><dd>${esc(m[k])}"</dd></div>`).join('')}</dl>${e.text?`<span class="w">${esc(e.text)}</span>`:''}<time>${t}</time></button>`}
   return'';
 }
 
 /* ---------- navigation ---------- */
 document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>{S.tab=b.dataset.tab;$('#homeMain').scrollTop=0;renderHome()});
-$('#fab').onclick=()=>S.tab==='fabrics'?newFabric():newClient();
+$('#fab').onclick=()=>S.tab==='fabrics'?newFabric():S.tab==='jewel'?newPiece():newClient();
 function openChat(id){S.cur=id;S.jump=true;$('#vHome').hidden=true;$('#vChat').hidden=false;renderChat()}
 function closeChat(){S.cur=null;$('#vChat').hidden=true;$('#vHome').hidden=false;renderHome()}
 $('#chatBack').onclick=closeChat;
@@ -484,7 +547,7 @@ const newClient=()=>clientForm(null,openChat);
 $('#chatMore').onclick=()=>{const c=S.clients[S.cur];sheet(`<h2>${esc(c.name)}</h2>${c.phone?`<p>Phone: ${esc(c.phone)}</p>`:''}<div class="list"><button data-a="edit">Edit name or phone</button><button class="danger" data-a="del">Delete client and everything in it</button><button data-a="x">Close</button></div>`,b=>{
   b.querySelector('[data-a=edit]').onclick=()=>clientForm(c);
   b.querySelector('[data-a=x]').onclick=closeSheet;
-  b.querySelector('[data-a=del]').onclick=()=>ask(`Delete ${c.name}? Photos, drawings, sizes and money notes for this client go too.`,'Delete',()=>{entriesOf(c.id).forEach(e=>del('entries',e.id));del('clients',c.id);closeChat()},true);
+  b.querySelector('[data-a=del]').onclick=()=>ask(`Delete ${c.name}? Photos, drawings, sizes${jewelOk&&piecesOf(c.id).length?', jewellery pieces':''} and money notes for this client go too.`,'Delete',()=>{entriesOf(c.id).forEach(e=>del('entries',e.id));if(jewelOk)piecesOf(c.id).forEach(p=>del('pieces',p.id));del('clients',c.id);closeChat()},true);
 })};
 
 /* ---------- entries ---------- */
@@ -542,6 +605,7 @@ $('#tPhoto').onclick=async()=>{const fs=await pick(true);for(const f of fs){toas
 $('#tSketch').onclick=()=>openSketch(null);
 $('#tMeas').onclick=()=>measForm();
 $('#tMoney').onclick=()=>moneyForm({kind:'spent'});
+$('#tJewel').onclick=()=>newPiece(S.cur);
 $('#tReceipt').onclick=async()=>{
   const fs=await pick(false);if(!fs.length)return;const b=await shrink(fs[0],1800,.85);
   moneyForm({kind:'spent',preview:URL.createObjectURL(b)},()=>upload(b));
@@ -717,6 +781,375 @@ $('#skSave').onclick=()=>{
 function closeSketch(){$('#sk').hidden=true;K.undo=[];stroke=null}
 $('#skClose').onclick=()=>K.dirty?ask('Leave without saving this drawing?','Leave',closeSketch,true):closeSketch();
 
+
+/* Jewellery maths. Follows the costing sheet's Template and Costing tabs, with Gazal's Dec 17 answers:
+   no GST; gold is often the client's own; bought gold is costed at what Mom paid for it.
+   Every input is kept as typed (text); blanks stay blank instead of becoming 0. */
+const KARATS={'24K':0.999,'22K':0.916,'18K':0.75,'14K':0.585,'9K':0.375};
+const num=v=>{if(v===null||v===undefined)return null;const s=String(v).replace(/[,₹\s]/g,'').replace(/[^\d.\-]/g,'');if(s===''||s==='.'||s==='-')return null;const n=Number(s);return isFinite(n)?n:null};
+/* a touch can be typed as 89.8 (percent), 916 (per thousand) or 0.898 */
+const touchOf=v=>{const n=num(v);if(n===null||n<=0)return null;if(n<=1)return n;if(n<=100)return n/100;if(n<=1000)return n/1000;return null};
+const pctOf=v=>{const n=num(v);return n===null?null:n/100};
+const r3=x=>x===null?null:Math.round(x*1000)/1000;
+function calcLot(l){
+  const o={from:l.from||'client'};
+  o.hall=touchOf(l.hall)??KARATS[l.karat]??null;
+  o.tested=touchOf(l.tested);
+  o.touch=o.tested??o.hall;                     /* the tested touch wins; hallmark only until it is tested */
+  o.usingHallmark=o.tested===null&&o.hall!==null;
+  o.w=num(l.weight);
+  o.pure=o.w!==null&&o.touch!==null?o.w*o.touch:null;
+  o.short=o.w!==null&&o.hall!==null&&o.tested!==null?r3(o.w*(o.hall-o.tested)):null;
+  o.shortMsg=o.short===null?'':o.short>0.005?'less':o.short<-0.005?'more':'match';
+  o.cost=o.from==='bought'?num(l.cost):null;
+  o.perG=o.cost!==null&&o.w?o.cost/o.w:null;
+  return o;
+}
+function calcPiece(p){
+  p=p||{};const o={};
+  /* gold that went to the karigar for this piece */
+  o.lots=(p.gold||[]).map(calcLot);
+  const sum=f=>o.lots.filter(f).reduce((a,l)=>a+(l.pure||0),0);
+  o.anyPure=o.lots.some(l=>l.pure!==null);
+  o.pureIn=o.anyPure?sum(()=>true):null;
+  o.clientPure=sum(l=>l.from==='client');o.boughtPure=sum(l=>l.from==='bought');o.heldPure=sum(l=>l.from==='held');
+  o.boughtCost=o.lots.filter(l=>l.from==='bought').reduce((a,l)=>a+(l.cost||0),0);
+  o.buyTouch=(o.lots.find(l=>l.touch!==null)||{}).touch??null;
+  /* purity of the piece */
+  o.pieceHall=KARATS[p.pieceKarat]??null;
+  o.touchUsed=touchOf(p.karigarTouch)??o.pieceHall;
+  o.maxMetal=o.pureIn!==null&&o.touchUsed?o.pureIn/o.touchUsed:null;
+  /* stones */
+  o.stones=(p.stones||[]).map(s=>{const ct=num(s.ct),rt=num(s.rate);return{ct,value:ct!==null&&rt!==null?ct*rt:null}});
+  o.stoneCt=o.stones.reduce((a,s)=>a+(s.ct||0),0);
+  o.stoneValue=o.stones.reduce((a,s)=>a+(s.value||0),0);
+  o.stoneG=o.stoneCt*0.2;
+  /* weights */
+  const G=num(p.gross),N=num(p.net);o.gross=G;o.net=N;
+  o.check=G!==null&&N!==null?r3(G-N-o.stoneG):null;
+  o.checkOk=o.check!==null&&Math.abs(o.check)<=0.005;
+  o.checkCt=o.check!==null?o.check/0.2:null;
+  o.purePiece=N!==null&&o.touchUsed!==null?N*o.touchUsed:null;
+  o.metalLeft=o.maxMetal!==null&&N!==null?r3(o.maxMetal-N):null;
+  /* gold balance with the karigar, in pure gold. Gold he already held is not handed over again. */
+  o.handed=o.clientPure+o.boughtPure;
+  const eW=num(p.elseWeight),eT=touchOf(p.elseTouch)??o.buyTouch;
+  o.elsePure=eW!==null&&eT!==null?eW*eT:0;
+  const lp=pctOf(p.lossPct);o.loss=lp!==null?(o.pureIn||o.purePiece||0)*lp:0;
+  const sW=num(p.scrapWeight),sT=touchOf(p.scrapTouch)??o.touchUsed;
+  o.scrapPure=sW!==null&&sT!==null?sW*sT:0;
+  o.shouldHold=o.anyPure&&o.purePiece!==null?r3(o.handed-o.purePiece-o.elsePure-o.loss-o.scrapPure):null;
+  const hW=num(p.holdsWeight);o.holdsPure=hW!==null?hW*(touchOf(p.holdsTouch)??1):null;
+  o.diff=o.holdsPure!==null&&o.shouldHold!==null?r3(o.holdsPure-o.shouldHold):null;
+  o.diffOk=o.diff!==null&&Math.abs(o.diff)<=0.02;
+  /* he holds less and nothing was written as used elsewhere: the gap, and what it weighs at the gold's touch */
+  o.impliedElse=o.diff!==null&&o.diff<-0.02&&eW===null?r3(-o.diff):null;
+  o.impliedElseAtTouch=o.impliedElse!==null&&o.buyTouch?r3(o.impliedElse/o.buyTouch):null;
+  /* whose gold is in the piece: the client's first, then gold he held, then gold Mom bought */
+  const pp=o.purePiece||0;
+  o.clientUsed=Math.min(o.clientPure,pp);
+  o.clientLeft=r3(o.clientPure-o.clientUsed);
+  const afterHeld=Math.max(0,pp-o.clientUsed-o.heldPure);
+  o.boughtUsed=Math.min(o.boughtPure,afterHeld);
+  o.extraNeeded=r3(Math.max(0,afterHeld-o.boughtPure));  /* gold in the piece that no lot covers */
+  /* costing: bought gold at what Mom paid, for the share that went into the piece */
+  o.goldCost=o.boughtPure>0?o.boughtCost*(o.purePiece===null?1:o.boughtUsed/o.boughtPure):0;
+  o.boughtLeftCost=o.boughtCost-o.goldCost;
+  o.extras={};let ex=0;for(const k of ['labour','findings','hallmarking','certificates','packaging','courier','other']){const v=num(p[k]);o.extras[k]=v;ex+=v||0}
+  o.extrasTotal=ex;
+  o.totalCost=o.goldCost+o.stoneValue+ex;
+  const mp=pctOf(p.marginPct);o.margin=mp!==null?o.totalCost*mp:0;
+  o.price=o.totalCost+o.margin;
+  o.panCheck=o.price>=200000;
+  /* the client's bill: no GST lines (Gazal, Dec 17) */
+  o.bill={gold:o.goldCost,stones:o.stoneValue,hallmarking:o.extras.hallmarking||0};
+  o.bill.making=o.price-o.bill.gold-o.bill.stones-o.bill.hallmarking;
+  o.bill.total=Math.round(o.price);
+  /* payments */
+  o.paid=(p.payments||[]).reduce((a,x)=>a+(num(x.amount)||0),0);
+  o.due=o.bill.total-o.paid;
+  return o;
+}
+/* rupees in words, Indian style: "One lakh twenty-three thousand four hundred five rupees only" */
+function inWords(n){
+  n=Math.round(Number(n)||0);if(n===0)return'Zero rupees only';
+  const a=['','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'];
+  const t=['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
+  const two=x=>x<20?a[x]:t[Math.floor(x/10)]+(x%10?'-'+a[x%10]:'');
+  const three=x=>(x>=100?a[Math.floor(x/100)]+' hundred'+(x%100?' ':''):'')+(x%100?two(x%100):'');
+  const parts=[];const cr=Math.floor(n/1e7),lk=Math.floor(n/1e5)%100,th=Math.floor(n/1e3)%100,rest=n%1000;
+  if(cr)parts.push(three(cr)+' crore');if(lk)parts.push(two(lk)+' lakh');if(th)parts.push(two(th)+' thousand');if(rest)parts.push(three(rest));
+  const s=parts.join(' ')+' rupees only';return s[0].toUpperCase()+s.slice(1);
+}
+/* bill numbers: one series per financial year, April to March, e.g. 2026-27/001 */
+function fyOf(d){const x=d?new Date(d):new Date();const y=x.getMonth()>=3?x.getFullYear():x.getFullYear()-1;return y+'-'+String((y+1)%100).padStart(2,'0')}
+function nextInvoice(pieces,d){const fy=fyOf(d);let n=0;for(const p of pieces){const m=String(p.invoiceNo||'').match(/^(\d{4}-\d{2})\/(\d+)$/);if(m&&m[1]===fy)n=Math.max(n,Number(m[2]))}return fy+'/'+String(n+1).padStart(3,'0')}
+
+/* ---------- jewellery: pieces, karigar gold, bills (Mom only) ---------- */
+const STATUSES=['Design','With karigar','Ready','Delivered'];
+const FROM={client:"Client's gold",bought:'Bought',held:"Karigar's leftover"};
+const g3=x=>x===null||x===undefined||!isFinite(x)?'–':(Math.round(x*1000)/1000).toFixed(3)+' g';
+const pc=x=>x===null||x===undefined?'–':(Math.round(x*1000)/10).toString().replace(/\.0$/,'')+'%';
+const jsetOf=()=>S.jset.biz||{};
+let jewelOk=!CLOUD||localStorage.getItem('db-jewel')==='1';
+function applyJewelAccess(){
+  document.querySelectorAll('.jw-only').forEach(n=>n.hidden=!jewelOk);
+  if(!jewelOk&&S.tab==='jewel')S.tab='clients';
+}
+async function checkJewel(){
+  if(!sb)return;
+  const {data,error}=await sb.rpc('jewel_ok');
+  if(error)return; /* offline or not set up: keep what we knew */
+  jewelOk=data===true;localStorage.setItem('db-jewel',jewelOk?'1':'0');
+  if(!jewelOk){S.pieces={};S.gold={};S.jset={}}
+  applyJewelAccess();render();
+}
+const piecesOf=cid=>Object.values(S.pieces).filter(p=>p.clientId===cid);
+const pieceThumb=p=>(p.after&&p.after[0])||(p.before&&p.before[0])||null;
+function pieceLine(p){const o=calcPiece(p);return[p.status||'Design',o.price?rs(o.bill.total):'',o.price&&o.due>0?'due '+rs(o.due):o.price&&o.paid?'paid':''].filter(Boolean).join(' · ')}
+
+/* --- Jewellery tab --- */
+function renderJewel(m){
+  const seg=`<div class="seg" role="group" aria-label="Show"><button data-jv="pieces" aria-pressed="${S.jv!=='karigar'}">Pieces</button><button data-jv="karigar" aria-pressed="${S.jv==='karigar'}">Karigar gold</button></div>`;
+  if(S.jv==='karigar'){m.innerHTML=seg+karigarHTML();bindKarigar(m)}
+  else{
+    const list=Object.values(S.pieces).sort((a,b)=>(b.at||0)-(a.at||0));
+    m.innerHTML=seg+(list.length?`<div>${list.map(p=>{const c=S.clients[p.clientId],t=pieceThumb(p);return`<button class="row" data-p="${esc(p.id)}">${t?`<img class="th" data-asset="${esc(t)}" src="${BLANK}" alt="">`:`<span class="th gem">${icon('gem')}</span>`}<span class="t"><b>${esc(p.name||'Piece')}</b><span>${esc((c?c.name:'Client removed')+' · '+pieceLine(p))}</span></span></button>`}).join('')}</div>`:`<div class="empty"><h2>Jewellery pieces will appear here</h2><p>For each piece: the gold, stones and weights, what it cost, the price and a bill to send on WhatsApp.</p><button class="big" id="firstP">${icon('plus')}Start a piece</button></div>`)+`<div class="acts"><button class="big alt" id="bizBtn">Name and address on bills</button>${list.length?'<button class="big alt" id="jCsv">Save jewellery as spreadsheet</button>':''}</div>`;
+    m.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>openPiece(b.dataset.p));
+    const f=m.querySelector('#firstP');if(f)f.onclick=()=>newPiece();
+    m.querySelector('#bizBtn').onclick=bizForm;
+    const cs=m.querySelector('#jCsv');if(cs)cs.onclick=()=>saveFile('design-book-jewellery.csv',new Blob([jewelCsv()],{type:'text/csv'}));
+  }
+  m.querySelectorAll('[data-jv]').forEach(b=>b.onclick=()=>{S.jv=b.dataset.jv;renderJewel(m)});
+  hydrate(m);
+}
+function newPiece(cid){
+  const go=c=>sheet(`<h2>New piece for ${esc(S.clients[c].name)}</h2><form id="np"><label class="f"><span>What is it?</span><input name="name" required autocomplete="off" placeholder="e.g. Strawberry earrings"></label><div class="sact"><button type="button" class="big alt" data-x>Cancel</button><button class="big">Start</button></div></form>`,b=>{
+    b.querySelector('[data-x]').onclick=closeSheet;
+    b.querySelector('#np').onsubmit=ev=>{ev.preventDefault();const name=ev.target.elements.name.value.trim();if(!name)return;closeSheet();
+      const id=uid(),last=Object.values(S.pieces).sort((a,b)=>(b.at||0)-(a.at||0))[0];
+      put('pieces',id,{name,clientId:c,at:Date.now(),date:new Date().toISOString().slice(0,10),status:'Design',karigar:last&&last.karigar||'',gold:[{from:'client'}],stones:[],pieceCount:'1'});
+      const cl=S.clients[c];put('clients',c,{...cl,last:Date.now(),lastText:'Jewellery: '+name});
+      openPiece(id,'about')};
+  });
+  if(cid)return go(cid);
+  const cl=Object.values(S.clients).sort((a,b)=>(b.last||b.at||0)-(a.last||a.at||0));
+  sheet(`<h2>Which client is it for?</h2><div class="list">${cl.map(c=>`<button data-c="${esc(c.id)}"><span class="av" style="background:${avColor(c.name)};width:36px;height:36px;font-size:16px">${esc(initial(c.name))}</span>${esc(c.name)}</button>`).join('')}<button data-new>${icon('plus')} New client</button><button data-x>Cancel</button></div>`,b=>{
+    b.querySelectorAll('[data-c]').forEach(x=>x.onclick=()=>go(x.dataset.c));
+    b.querySelector('[data-new]').onclick=()=>clientForm(null,id=>go(id));
+    b.querySelector('[data-x]').onclick=closeSheet;
+  });
+}
+
+/* --- one piece --- */
+let P=null,PO=null,pT=0;
+const open=new Set(['about']);
+function openPiece(id,step){
+  const p=S.pieces[id];if(!p)return;P=JSON.parse(JSON.stringify(p));if(step){open.clear();open.add(step)}
+  $('#vPiece').hidden=false;drawPiece();$('#pMain').scrollTop=0;
+}
+function savePiece(){clearTimeout(pT);if(!P)return;const id=P.id;put('pieces',id,P)}
+function laterSave(){clearTimeout(pT);pT=setTimeout(savePiece,700)}
+function closePiece(){savePiece();P=null;$('#vPiece').hidden=true;render()}
+$('#pBack').onclick=closePiece;
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&P)savePiece()});
+const getK=(o,k)=>k.split('.').reduce((a,x)=>a==null?a:a[x],o);
+function setK(o,k,v){const ks=k.split('.');let a=o;for(let i=0;i<ks.length-1;i++){if(a[ks[i]]==null)a[ks[i]]=/^\d+$/.test(ks[i+1])?[]:{};a=a[ks[i]]}a[ks[ks.length-1]]=v}
+const fld=(k,label,o={})=>`<label class="f${o.cls?' '+o.cls:''}"><span>${esc(label)}</span><span class="u"><input data-k="${k}" value="${esc(getK(P,k)??'')}" ${o.text?'autocomplete="off"':'inputmode="decimal" autocomplete="off"'} ${o.ph?`placeholder="${esc(o.ph)}"`:''} ${o.list?`list="${o.list}"`:''}>${o.unit?`<i>${esc(o.unit)}</i>`:''}</span></label>`;
+const pills=(k,opts,label)=>`<div class="f"><span class="fl">${esc(label)}</span><div class="pills">${opts.map(([v,t])=>`<button type="button" class="pill" data-pk="${k}" data-v="${esc(v)}" aria-pressed="${String(getK(P,k)??'')===v}">${esc(t)}</button>`).join('')}</div></div>`;
+const res=(id)=>`<div class="res" data-res="${id}"></div>`;
+const step=(id,title)=>`<details class="step" data-step="${id}" ${open.has(id)?'open':''}><summary><b>${esc(title)}</b><span class="ss" data-sum="${id}"></span></summary><div class="sb">`;
+function drawPiece(){
+  const c=S.clients[P.clientId];
+  $('#pName').textContent=P.name||'Piece';$('#pSub').textContent=c?c.name:'Client removed';
+  const karigars=[...new Set(Object.values(S.pieces).map(x=>x.karigar).concat(Object.values(S.gold).map(x=>x.karigar)).filter(Boolean))];
+  const K5=Object.keys(KARATS).map(k=>[k,k]);
+  let h=`<div class="pstrip" data-res="strip"></div><datalist id="kgl">${karigars.map(k=>`<option value="${esc(k)}">`).join('')}</datalist>`;
+  h+=step('about','The piece')+fld('name','What is it',{text:1})+pills('status',STATUSES.map(s=>[s,s]),'Where it is')+fld('karigar','Karigar',{text:1,list:'kgl'})+fld('date','Date started',{text:1,ph:'YYYY-MM-DD'})+`<label class="f"><span>What the client wants (size, look, stones, deadline)</span><textarea data-k="brief">${esc(P.brief||'')}</textarea></label></div></details>`;
+  h+=step('photos','Photos')+`<div class="ph2">${['before','after'].map(s=>`<div><span class="fl">${s==='before'?'Design (before)':'Finished (after)'}</span><div class="phs">${(P[s]||[]).map((a,i)=>`<button class="phb" data-ph="${s}.${i}"><img data-asset="${esc(a)}" src="${BLANK}" alt=""></button>`).join('')}<button class="phb add" data-addph="${s}">${icon('cam')}<span>Add</span></button></div></div>`).join('')}</div></div></details>`;
+  h+=step('gold','Gold given to the karigar');
+  (P.gold||[]).forEach((l,i)=>{h+=`<div class="lot"><div class="lh"><b>Gold ${i+1}</b>${(P.gold.length>1)?`<button type="button" class="lk" data-rmlot="${i}">Remove</button>`:''}</div>${pills(`gold.${i}.from`,Object.entries(FROM),'Whose gold')}${pills(`gold.${i}.karat`,K5,'Karat (from the hallmark)')}<div class="mgrid">${fld(`gold.${i}.weight`,'Weight',{unit:'g'})}${fld(`gold.${i}.tested`,'Tested touch',{unit:'%',ph:'e.g. 89.8'})}${l.from==='bought'?fld(`gold.${i}.cost`,'Total cost paid',{unit:'₹'}):''}${fld(`gold.${i}.hall`,'Hallmark touch, if not usual',{unit:'%',ph:l.karat&&KARATS[l.karat]?String(KARATS[l.karat]*100):''})}</div>${res('lot'+i)}</div>`});
+  h+=`<button type="button" class="big alt sm" data-addlot>${icon('plus')}Add more gold</button><h3>The piece</h3>${pills('pieceKarat',K5,'Karat of the piece')}${fld('karigarTouch',"Touch the karigar works to, if different",{unit:'%',ph:'e.g. 60 for 14K'})}${res('purity')}</div></details>`;
+  h+=step('stones','Diamonds and stones');
+  (P.stones||[]).forEach((s,i)=>{h+=`<div class="lot"><div class="lh"><b>Stone ${i+1}</b><button type="button" class="lk" data-rmst="${i}">Remove</button></div><div class="mgrid">${fld(`stones.${i}.shape`,'Shape',{text:1,ph:'Round'})}${fld(`stones.${i}.ct`,'Carat',{unit:'ct'})}${fld(`stones.${i}.quality`,'Colour / clarity',{text:1})}${fld(`stones.${i}.rate`,'Rate per carat',{unit:'₹'})}${fld(`stones.${i}.cert`,'Certificate no.',{text:1})}</div>${pills(`stones.${i}.kind`,[['Natural','Natural'],['Lab-grown','Lab-grown']],'Natural or lab-grown')}${res('st'+i)}</div>`});
+  h+=`<button type="button" class="big alt sm" data-addst>${icon('plus')}Add a stone</button>${res('stones')}</div></details>`;
+  h+=step('weights','Weights when it comes back')+`<div class="mgrid">${fld('gross','Gross weight',{unit:'g'})}${fld('net','Net gold weight',{unit:'g'})}</div>${res('weights')}</div></details>`;
+  h+=step('karigar',"Karigar's gold balance")+`<p class="hint">All in pure gold. Fill only what applies.</p><div class="mgrid">${fld('elseWeight','Gold used for something else',{unit:'g'})}${fld('elseTouch','Its touch',{unit:'%',ph:'same as given'})}${fld('lossPct','Melting loss allowed',{unit:'%',ph:'e.g. 1'})}${fld('scrapWeight','Scrap he returned',{unit:'g'})}${fld('scrapTouch','Its touch',{unit:'%',ph:"piece's touch"})}${fld('holdsWeight','Gold he says he holds',{unit:'g'})}${fld('holdsTouch','Its touch',{unit:'%',ph:'100 (pure)'})}</div>${res('balance')}</div></details>`;
+  h+=step('cost','Costs and price')+`<div class="mgrid">${fld('labour','Making / labour',{unit:'₹'})}${fld('findings','Screws, posts, backs',{unit:'₹'})}${fld('hallmarking','Hallmarking',{unit:'₹'})}${fld('certificates','Diamond certificates',{unit:'₹'})}${fld('packaging','Box and packaging',{unit:'₹'})}${fld('courier','Courier and insurance',{unit:'₹'})}${fld('other','Other',{unit:'₹'})}${fld('marginPct','Your margin',{unit:'%'})}</div>${res('cost')}</div></details>`;
+  h+=step('pay','Payments from the client')+`${(P.payments||[]).map((x,i)=>`<div class="payr"><span>${esc(x.date||'')}</span><b>${esc(rs(num(x.amount)))}</b><span>${esc(x.how||'')}</span><button type="button" class="lk" data-rmpay="${i}">Remove</button></div>`).join('')}<button type="button" class="big alt sm" data-addpay>${icon('plus')}Add a payment</button>${res('pay')}</div></details>`;
+  h+=step('bill','Bill for the client')+`<div class="mgrid">${fld('invoiceNo','Bill no.',{text:1})}${fld('billDate','Bill date',{text:1,ph:'YYYY-MM-DD'})}${fld('pieceCount','Pieces',{ph:'2 for a pair'})}${fld('huid','HUID numbers',{text:1})}</div>${fld('description','What to call it on the bill',{text:1,ph:P.name})}${fld('custAddress',"Client's address (optional)",{text:1})}
+  <div class="acts" style="padding:8px 0"><button type="button" class="big" data-bill="send">${icon('send')}Send bill on WhatsApp</button><button type="button" class="big alt" data-bill="see">See the bill</button><button type="button" class="big alt" data-bill="copy">Copy as text</button></div></div></details>`;
+  h+=`<div class="acts"><button type="button" class="big alt" data-pdel style="color:var(--spent)">Delete this piece</button></div>`;
+  const m=$('#pMain');m.innerHTML=h;bindPiece(m);refreshPiece();hydrate(m);
+}
+function bindPiece(m){
+  m.querySelectorAll('details.step').forEach(d=>d.addEventListener('toggle',()=>{d.open?open.add(d.dataset.step):open.delete(d.dataset.step);if(d.open&&d.dataset.step==='bill'&&!P.invoiceNo){P.invoiceNo=nextInvoice(Object.values(S.pieces).filter(x=>x.id!==P.id),Date.now());P.billDate=new Date().toISOString().slice(0,10);m.querySelector('[data-k=invoiceNo]').value=P.invoiceNo;m.querySelector('[data-k=billDate]').value=P.billDate;laterSave()}}));
+  m.querySelectorAll('[data-k]').forEach(n=>n.addEventListener('input',()=>{setK(P,n.dataset.k,n.value);if(n.dataset.k==='name')$('#pName').textContent=n.value||'Piece';refreshPiece();laterSave()}));
+  m.querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>{const k=b.dataset.pk,v=b.dataset.v;setK(P,k,getK(P,k)===v&&!/from$|status$/.test(k)?'':v);savePiece();keepScroll(drawPiece)});
+  const on=(sel,fn)=>m.querySelectorAll(sel).forEach(b=>b.onclick=()=>fn(b));
+  on('[data-addlot]',()=>{(P.gold=P.gold||[]).push({from:'client'});savePiece();keepScroll(drawPiece)});
+  on('[data-rmlot]',b=>ask('Remove this gold?','Remove',()=>{P.gold.splice(+b.dataset.rmlot,1);savePiece();keepScroll(drawPiece)},true));
+  on('[data-addst]',()=>{(P.stones=P.stones||[]).push({});savePiece();keepScroll(drawPiece)});
+  on('[data-rmst]',b=>ask('Remove this stone?','Remove',()=>{P.stones.splice(+b.dataset.rmst,1);savePiece();keepScroll(drawPiece)},true));
+  on('[data-addpay]',payForm);
+  on('[data-rmpay]',b=>ask('Remove this payment?','Remove',()=>{P.payments.splice(+b.dataset.rmpay,1);savePiece();keepScroll(drawPiece)},true));
+  on('[data-addph]',async b=>{const s=b.dataset.addph,fs=await pick(true);for(const f of fs){toast('Saving photo…');const bl=await shrink(f);const a=await upload(bl,'j/');(P[s]=P[s]||[]).push(a.assetId)}savePiece();keepScroll(drawPiece)});
+  on('[data-ph]',b=>{const [s,i]=b.dataset.ph.split('.'),a=P[s][+i];sheet(`<img class="prev" data-asset="${esc(a)}" src="${BLANK}" alt=""><div class="list"><button data-a="big">See it big</button><button data-a="send">Send on WhatsApp</button><button class="danger" data-a="del">Remove photo</button><button data-a="x">Close</button></div>`,x=>{
+    x.querySelector('[data-a=x]').onclick=closeSheet;x.querySelector('[data-a=big]').onclick=()=>{closeSheet();openViewer({assetId:a})};
+    x.querySelector('[data-a=send]').onclick=async()=>{closeSheet();try{await saveFile((P.name||'piece').replace(/[^A-Za-z0-9]+/g,'-')+'.jpg',await getBlob(a))}catch(_){openViewer({assetId:a})}};
+    x.querySelector('[data-a=del]').onclick=()=>ask('Remove this photo?','Remove',()=>{P[s].splice(+i,1);savePiece();keepScroll(drawPiece)},true)})});
+  on('[data-bill]',b=>billAction(b.dataset.bill));
+  on('[data-pdel]',()=>ask(`Delete ${P.name||'this piece'}? Its gold, costs, payments and photos go too.`,'Delete',()=>{const id=P.id;P=null;del('pieces',id);$('#vPiece').hidden=true;render()},true));
+}
+function keepScroll(fn){const m=$('#pMain'),y=m.scrollTop;fn();m.scrollTop=y}
+function payForm(){
+  const o=calcPiece(P);
+  sheet(`<h2>Payment from ${esc((S.clients[P.clientId]||{}).name||'the client')}</h2><form id="pf"><label class="f"><span>Amount in ₹</span><input name="amount" inputmode="decimal" required autocomplete="off" value="${o.due>0?o.due:''}"></label><label class="f"><span>Date</span><input name="date" value="${new Date().toISOString().slice(0,10)}"></label><label class="f"><span>How</span><input name="how" autocomplete="off" placeholder="UPI, cash, bank transfer"></label><div class="sact"><button type="button" class="big alt" data-x>Cancel</button><button class="big">Save</button></div></form>`,b=>{
+    b.querySelector('[data-x]').onclick=closeSheet;
+    b.querySelector('#pf').onsubmit=ev=>{ev.preventDefault();const f=ev.target;if(!num(f.elements.amount.value))return;(P.payments=P.payments||[]).push({amount:f.elements.amount.value,date:f.elements.date.value,how:f.elements.how.value.trim()});closeSheet();savePiece();keepScroll(drawPiece)};
+  });
+}
+/* plain-words results under each step */
+function refreshPiece(){
+  if(!P)return;const o=PO=calcPiece(P);const R={};
+  const ok=t=>`<p class="ok">${t}</p>`,bad=t=>`<p class="warn">${t}</p>`,ln=(a,b)=>`<div class="rl"><span>${a}</span><b>${b}</b></div>`;
+  o.lots.forEach((l,i)=>{R['lot'+i]=(l.pure!==null?ln('Pure gold in it',g3(l.pure))+ln('Touch used',pc(l.touch)+(l.usingHallmark?' (hallmark, not tested yet)':'')):'<p class="hint">Pick the karat and type the weight.</p>')+(l.shortMsg==='less'?bad(`${g3(l.short)} less pure gold than the hallmark says. Worth raising with whoever gave it.`):l.shortMsg==='more'?ok('More pure gold than the hallmark says.'):l.shortMsg==='match'?ok('Matches the hallmark.'):'')+(l.perG?ln('Cost per gram',rs(l.perG)):'')});
+  R.purity=o.pureIn!==null?ln('All pure gold given',g3(o.pureIn))+(o.touchUsed?ln('Touch of the piece',pc(o.touchUsed))+ln('Most it can make',g3(o.maxMetal)):''):'';
+  o.stones.forEach((s,i)=>{R['st'+i]=s.value!==null?ln('Value',rs(s.value)):''});
+  R.stones=o.stoneCt?ln('All stones',(Math.round(o.stoneCt*100)/100)+' ct = '+g3(o.stoneG))+ln('Stone value',rs(o.stoneValue)):'';
+  R.weights=(o.stoneCt?ln('Stones weigh',g3(o.stoneG)):'')+(o.check===null?'':o.checkOk?ok('Weights match: gross = gold + stones.'):bad(`Gross is not gold plus stones. The gap is ${g3(o.check)} (${(Math.round(o.checkCt*100)/100)} ct): a typo, or a stone not listed?`))+(o.purePiece!==null?ln('Pure gold in the piece',g3(o.purePiece)):'')+(o.metalLeft!==null?ln('Gold not used, at the piece\'s touch',g3(o.metalLeft)):'')+(o.clientPure&&o.purePiece!==null?ln("Client's gold not in the piece",g3(o.clientLeft)+' pure'):'')+(o.extraNeeded>0?bad(`The piece has ${g3(o.extraNeeded)} more pure gold than was given. Check the gold or the weights.`):'');
+  R.balance=o.shouldHold!==null?ln('He should still hold',g3(o.shouldHold)+' pure')+(o.diff===null?'':o.diffOk?ok('What he holds matches.'):bad(`He holds ${g3(Math.abs(o.diff))} pure ${o.diff<0?'less':'more'} than expected.`))+(o.impliedElse!==null?`<p class="hint">If that gold went into another piece, it would weigh about ${g3(o.impliedElseAtTouch)} at ${pc(o.buyTouch)}.</p>`:''):'<p class="hint">Works out once the gold given and the net weight are in.</p>';
+  R.cost=(o.goldCost?ln('Bought gold in the piece',rs(o.goldCost)):'')+(o.boughtLeftCost>0.5?`<p class="hint">Bought gold not used is worth ${rs(o.boughtLeftCost)}. It stays as your gold with the karigar.</p>`:'')+ln('Stones',rs(o.stoneValue))+ln('Making and other costs',rs(o.extrasTotal))+ln('<b>Total cost</b>',rs(o.totalCost))+ln('Your margin',rs(o.margin))+`<div class="rl big"><span>Price to the client</span><b>${rs(o.price)}</b></div>`+(o.panCheck?bad('₹2 lakh or more: take UPI or bank transfer, not cash, and note the client\'s PAN.'):'');
+  R.pay=o.price?ln('Price',rs(o.bill.total))+ln('Paid',rs(o.paid))+`<div class="rl big"><span>${o.due>=0?'Still due':'Paid extra'}</span><b class="${o.due>0?'neg':'pos'}">${rs(Math.abs(o.due))}</b></div>`:'';
+  R.strip=`<div><span>Price</span><b>${o.price?rs(o.bill.total):'–'}</b></div><div><span>Paid</span><b class="pos">${rs(o.paid)}</b></div><div><span>Due</span><b class="${o.due>0?'neg':''}">${o.price?rs(Math.max(0,o.due)):'–'}</b></div>`;
+  document.querySelectorAll('#pMain [data-res]').forEach(n=>{n.innerHTML=R[n.dataset.res]||''});
+  const S2={about:P.status||'',photos:((P.before||[]).length+(P.after||[]).length)+' photos',gold:o.pureIn!==null?g3(o.pureIn)+' pure':'',stones:o.stoneCt?(Math.round(o.stoneCt*100)/100)+' ct':'',weights:o.check===null?'':o.checkOk?'OK':'check',karigar:o.diff!==null?(o.diffOk?'OK':'check'):'',cost:o.price?rs(o.price):'',pay:o.paid?rs(o.paid):'',bill:P.invoiceNo||''};
+  document.querySelectorAll('#pMain [data-sum]').forEach(n=>{n.textContent=S2[n.dataset.sum]||''});
+}
+
+/* --- the client's bill --- */
+function billData(p){
+  const o=calcPiece(p),c=S.clients[p.clientId]||{},z=jsetOf();
+  const lines=[];if(o.bill.gold>0.5)lines.push(['Gold added',o.bill.gold]);if(o.bill.stones)lines.push([o.stoneCt?'Diamonds and stones':'Stones',o.bill.stones]);if(o.bill.hallmarking)lines.push(['Hallmarking',o.bill.hallmarking]);lines.push(['Making and finishing',o.bill.making]);
+  const facts=[];
+  if(p.pieceKarat)facts.push(['Gold',p.pieceKarat+(KARATS[p.pieceKarat]?` (${Math.round(KARATS[p.pieceKarat]*1000)})`:'')]);
+  if(o.gross!==null)facts.push(['Gross weight',g3(o.gross)]);if(o.net!==null)facts.push(['Net gold weight',g3(o.net)]);
+  const st=(p.stones||[]).filter(s=>num(s.ct));if(st.length)facts.push(['Stones',st.map(s=>`${s.shape||'Stone'} ${num(s.ct)} ct`).join(', ')]);
+  const kinds=[...new Set(st.map(s=>s.kind).filter(Boolean))];if(kinds.length)facts.push(['Diamonds',kinds.join(', ')]);
+  const certs=st.map(s=>s.cert).filter(Boolean);if(certs.length)facts.push(['Certificates',certs.join(', ')]);
+  if(p.huid)facts.push(['HUID',p.huid]);
+  if(o.clientPure){facts.push(['Your gold given',o.lots.filter(l=>l.from==='client'&&l.pure!==null).map(l=>`${g3(l.w)} at ${pc(l.touch)}`).join(' + ')+` = ${g3(o.clientPure)} pure`]);if(o.purePiece!==null)facts.push(['Your gold in the piece',g3(o.clientUsed)+' pure'])}
+  return{o,c,z,lines,facts,title:p.description||p.name||'Jewellery',no:p.invoiceNo||'',date:p.billDate||new Date().toISOString().slice(0,10),count:num(p.pieceCount)};
+}
+function billText(p){
+  const d=billData(p),L=[];
+  if(d.z.name)L.push('*'+d.z.name+'*');if(d.z.address)L.push(d.z.address);if(d.z.phone)L.push(d.z.phone);
+  L.push('','*Bill'+(d.no?' '+d.no:'')+'*','Date: '+fmtDate(d.date),'For: '+(d.c.name||''),'',`*${d.title}*`+(d.count?` (${d.count} piece${d.count>1?'s':''})`:''));
+  for(const [a,b] of d.facts)L.push(a+': '+b);
+  L.push('');for(const [a,b] of d.lines)L.push(a+': '+rs(b));
+  L.push('*Total: '+rs(d.o.bill.total)+'*','('+inWords(d.o.bill.total)+')');
+  if(d.o.paid)L.push('Paid: '+rs(d.o.paid),'*Balance due: '+rs(Math.max(0,d.o.due))+'*');
+  L.push('','Thank you!');return L.join('\n');
+}
+const fmtDate=s=>{const t=Date.parse(s);return isNaN(t)?s:new Date(t).toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'})};
+function billCanvas(p){
+  const d=billData(p),W=1080,pad=70,F='-apple-system,system-ui,"Segoe UI",Roboto,sans-serif';
+  const c=document.createElement('canvas');const x=c.getContext&&c.getContext('2d');if(!x)return null;
+  const rows=[];const T=(t,o={})=>rows.push({t:String(t),...o});
+  T(d.z.name||'Bill',{s:52,w:700,col:'#2b2f6b'});if(d.z.address)T(d.z.address,{s:30,col:'#555'});if(d.z.phone)T(d.z.phone,{s:30,col:'#555'});if(d.z.bis)T('BIS registration '+d.z.bis,{s:26,col:'#555'});
+  T('',{rule:1});T('Bill'+(d.no?'  '+d.no:''),{s:40,w:700,r:fmtDate(d.date)});T('For  '+(d.c.name||''),{s:34,r:d.c.phone||''});if(p.custAddress)T(p.custAddress,{s:28,col:'#555'});
+  T('',{rule:1});T(d.title+(d.count?`  (${d.count} piece${d.count>1?'s':''})`:''),{s:38,w:700});
+  for(const [a,b] of d.facts)T(a,{s:30,col:'#555',r:b});
+  T('',{rule:1});for(const [a,b] of d.lines)T(a,{s:34,r:rs(b)});
+  T('Total',{s:46,w:700,r:rs(d.o.bill.total),bg:1});T(inWords(d.o.bill.total),{s:26,col:'#555'});
+  if(d.o.paid){T('Paid',{s:34,r:rs(d.o.paid),rc:'#1d6b3b'});T('Balance due',{s:38,w:700,r:rs(Math.max(0,d.o.due))})}
+  T('',{gap:24});T('Thank you!',{s:32,col:'#2b2f6b'});
+  const font=r=>`${r.w||400} ${r.s||30}px ${F}`;
+  const wrap=(t,max)=>{const out=[];let cur='';for(const w of t.split(' ')){const n=cur?cur+' '+w:w;if(x.measureText(n).width>max&&cur){out.push(cur);cur=w}else cur=n}out.push(cur);return out};
+  /* lay out: label left and value right on one line when they fit; otherwise the value goes under the label */
+  const L=[];const inner=W-pad*2;
+  for(const r of rows){
+    if(r.rule){L.push({rule:1,h:34});continue}if(r.gap){L.push({h:r.gap});continue}
+    x.font=font(r);const lh=Math.round((r.s||30)*1.5);
+    if(!r.r){for(const t of wrap(r.t,inner))L.push({r,t,h:lh});continue}
+    const lw=x.measureText(r.t).width,rw=x.measureText(r.r).width;
+    if(lw+rw+40<=inner)L.push({r,t:r.t,v:r.r,h:lh,bg:r.bg});
+    else{L.push({r,t:r.t,h:lh});for(const t of wrap(r.r,inner-40))L.push({r:{...r,col:r.rc||'#1b1c2e'},t,h:lh,ind:40})}
+  }
+  const H=pad*2+L.reduce((a,l)=>a+l.h,0);c.width=W;c.height=H;
+  x.fillStyle='#fff';x.fillRect(0,0,W,H);x.fillStyle='#f2c230';x.fillRect(0,0,W,14);
+  let y=pad;x.textBaseline='middle';
+  for(const l of L){
+    if(l.rule){x.fillStyle='#e2ddd4';x.fillRect(pad,y+l.h/2,inner,2)}
+    else if(l.r){
+      if(l.bg){x.fillStyle='#f4f2ee';x.fillRect(pad-20,y,inner+40,l.h)}
+      x.font=font(l.r);x.textAlign='left';x.fillStyle=l.r.col||'#1b1c2e';x.fillText(l.t,pad+(l.ind||0),y+l.h/2);
+      if(l.v!==undefined){x.textAlign='right';x.fillStyle=l.r.rc||'#1b1c2e';x.font=`${l.r.w||500} ${l.r.s||30}px ${F}`;x.fillText(l.v,W-pad,y+l.h/2)}
+    }
+    y+=l.h}
+  return c;
+}
+async function billAction(a){
+  savePiece();
+  if(!PO||!PO.price){toast('Fill in the costs first, so the bill has a price.');open.add('cost');keepScroll(drawPiece);return}
+  if(a==='copy'){navigator.clipboard.writeText(billText(P)).then(()=>toast('Copied. Paste it in WhatsApp.'),()=>toast('Copy did not work on this device'));return}
+  const cv=billCanvas(P);if(!cv){toast('Cannot draw the bill on this device. Use Copy as text.');return}
+  if(a==='see'){cv.toBlob(b=>{const v=$('#viewer');v.querySelector('img').src=URL.createObjectURL(b);v.hidden=false},'image/jpeg',.92);return}
+  cv.toBlob(b=>saveFile(`Bill-${(P.invoiceNo||'').replace(/[^0-9A-Za-z-]+/g,'-')||'piece'}.jpg`,b),'image/jpeg',.92);
+}
+function bizForm(){
+  const z=jsetOf();
+  sheet(`<h2>Your name and address on bills</h2><form id="bz"><label class="f"><span>Business name</span><input name="name" autocomplete="off" value="${esc(z.name)}"></label><label class="f"><span>Address</span><input name="address" autocomplete="off" value="${esc(z.address)}"></label><label class="f"><span>Phone</span><input name="phone" type="tel" value="${esc(z.phone)}"></label><label class="f"><span>BIS registration no. (optional)</span><input name="bis" autocomplete="off" value="${esc(z.bis)}"></label><p class="hint">You fill this once. It goes at the top of every bill.</p><div class="sact"><button type="button" class="big alt" data-x>Cancel</button><button class="big">Save</button></div></form>`,b=>{
+    b.querySelector('[data-x]').onclick=closeSheet;
+    b.querySelector('#bz').onsubmit=ev=>{ev.preventDefault();const f=ev.target;put('jset','biz',{name:f.elements.name.value.trim(),address:f.elements.address.value.trim(),phone:f.elements.phone.value.trim(),bis:f.elements.bis.value.trim()});closeSheet();toast('Saved')};
+  });
+}
+
+/* --- karigar gold across pieces --- */
+function karigarBooks(){
+  const K={};const k=n=>K[n||'Karigar (no name)']||(K[n||'Karigar (no name)']={lines:[],bal:0,checks:[]});
+  for(const p of Object.values(S.pieces)){const o=calcPiece(p);if(o.shouldHold===null)continue;const b=k(p.karigar);b.lines.push({at:p.at,what:p.name||'Piece',pure:o.shouldHold,piece:p.id});b.bal+=o.shouldHold}
+  for(const g of Object.values(S.gold)){const b=k(g.karigar);const pure=(num(g.weight)||0)*(touchOf(g.touch)??1);
+    if(g.kind==='check'){b.checks.push({at:g.at,pure,id:g.id});continue}
+    const v=g.kind==='back'?-pure:pure;b.lines.push({at:g.at,what:(g.kind==='back'?'Got back':'Gave')+(g.note?': '+g.note:''),pure:v,id:g.id});b.bal+=v}
+  for(const b of Object.values(K)){b.lines.sort((x,y)=>(y.at||0)-(x.at||0));b.checks.sort((x,y)=>(y.at||0)-(x.at||0));b.bal=Math.round(b.bal*1000)/1000}
+  return K;
+}
+function karigarHTML(){
+  const K=karigarBooks(),names=Object.keys(K);
+  const top=`<div class="acts"><button class="big alt" data-gk="gave">${icon('plus')}Gave gold</button><button class="big alt" data-gk="back">Got gold back</button><button class="big alt" data-gk="check">Check what he holds</button></div>`;
+  if(!names.length)return top+`<p class="empty">Once a piece has its gold and net weight, the karigar's gold balance shows here, in pure gold.</p>`;
+  return top+names.map(n=>{const b=K[n],ch=b.checks[0];const d=ch?Math.round((ch.pure-b.bal)*1000)/1000:null;
+    return`<div class="kcard"><div class="kh"><b>${esc(n)}</b><span>should hold</span><b class="kb">${g3(b.bal)} pure</b></div>${ch?`<p class="${Math.abs(d)<=0.02?'ok':'warn'}">On ${esc(dayLabel(ch.at))} he said ${g3(ch.pure)} pure. ${Math.abs(d)<=0.02?'That matches.':`That is ${g3(Math.abs(d))} ${d<0?'less':'more'} than now expected.`}</p>`:''}${b.lines.map(l=>`<button class="kl" ${l.piece?`data-op="${esc(l.piece)}"`:`data-og="${esc(l.id)}"`}><span>${esc(dayLabel(l.at||Date.now()))}</span><span class="t">${esc(l.what)}</span><b class="${l.pure<0?'neg':''}">${l.pure>0?'+':l.pure<0?'−':''}${g3(Math.abs(l.pure))}</b></button>`).join('')}</div>`}).join('');
+}
+function bindKarigar(m){
+  m.querySelectorAll('[data-gk]').forEach(b=>b.onclick=()=>goldForm(b.dataset.gk));
+  m.querySelectorAll('[data-op]').forEach(b=>b.onclick=()=>openPiece(b.dataset.op,'karigar'));
+  m.querySelectorAll('[data-og]').forEach(b=>b.onclick=()=>{const g=S.gold[b.dataset.og];if(g)ask('Delete this line?','Delete',()=>del('gold',g.id),true)});
+}
+function goldForm(kind){
+  const names=Object.keys(karigarBooks()).filter(n=>n!=='Karigar (no name)');
+  const t={gave:'Gave gold to the karigar',back:'Got gold back from the karigar',check:'What the karigar says he holds'}[kind];
+  sheet(`<h2>${t}</h2><form id="gf"><label class="f"><span>Karigar</span><input name="karigar" list="kgn" autocomplete="off" value="${esc(names[0]||'')}"><datalist id="kgn">${names.map(n=>`<option value="${esc(n)}">`).join('')}</datalist></label><div class="mgrid"><label class="f"><span>Weight (g)</span><input name="weight" inputmode="decimal" required autocomplete="off"></label><label class="f"><span>Touch (%)</span><input name="touch" inputmode="decimal" autocomplete="off" placeholder="100 if pure"></label></div><label class="f"><span>Note</span><input name="note" autocomplete="off" placeholder="${kind==='back'?'e.g. scrap, leftover':'e.g. for the bangles'}"></label><div class="sact"><button type="button" class="big alt" data-x>Cancel</button><button class="big">Save</button></div></form>`,b=>{
+    b.querySelector('[data-x]').onclick=closeSheet;
+    b.querySelector('#gf').onsubmit=ev=>{ev.preventDefault();const f=ev.target;if(num(f.elements.weight.value)===null)return;const id=uid();put('gold',id,{kind,karigar:f.elements.karigar.value.trim(),weight:f.elements.weight.value,touch:f.elements.touch.value,note:f.elements.note.value.trim(),at:Date.now()});closeSheet()};
+  });
+}
+/* spreadsheet of every piece, for the accounts */
+function jewelCsv(){
+  const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const R=v=>v===null||v===undefined?'':Math.round(v*1000)/1000;
+  const head=['Date','Client','Piece','Status','Karigar','Bill no.','Gold given (pure g)',"Client's gold (pure g)",'Bought gold (pure g)','Bought gold cost (Rs)','Karat','Touch used','Gross (g)','Net (g)','Stones (ct)','Pure gold in piece (g)','Karigar should hold (pure g)','Gold cost in piece (Rs)','Stones (Rs)','Making and other (Rs)','Total cost (Rs)','Margin (Rs)','Price (Rs)','Paid (Rs)','Due (Rs)','HUID','Certificates'];
+  const rows=Object.values(S.pieces).sort((a,b)=>(a.at||0)-(b.at||0)).map(p=>{const o=calcPiece(p);return[p.date||new Date(p.at).toISOString().slice(0,10),(S.clients[p.clientId]||{}).name,p.name,p.status,p.karigar,p.invoiceNo,R(o.pureIn),R(o.clientPure),R(o.boughtPure),Math.round(o.boughtCost),p.pieceKarat,o.touchUsed?pc(o.touchUsed):'',R(o.gross),R(o.net),R(o.stoneCt),R(o.purePiece),R(o.shouldHold),Math.round(o.goldCost),Math.round(o.stoneValue),Math.round(o.extrasTotal),Math.round(o.totalCost),Math.round(o.margin),o.bill.total,Math.round(o.paid),o.due,p.huid,(p.stones||[]).map(s=>s.cert).filter(Boolean).join(' ')].map(q).join(',')});
+  return[head.map(q).join(',')].concat(rows).join('\n');
+}
+
+function jewelMoney(){
+  const now=new Date(),start=new Date(now.getFullYear(),now.getMonth(),1).getTime();
+  const ps=Object.values(S.pieces).filter(p=>S.period==='all'||(p.at||0)>=start);if(!ps.length)return'';
+  let billed=0,paid=0,due=0,profit=0;for(const p of ps){const o=calcPiece(p);billed+=o.bill.total;paid+=o.paid;due+=Math.max(0,o.due);profit+=o.margin}
+  return`<h3 style="margin:14px 14px 0">Jewellery</h3><div class="sum"><div><span>Billed</span><b>${esc(rs(billed))}</b></div><div><span>Received</span><b class="pos">${esc(rs(paid))}</b></div><div><span>Due</span><b class="neg">${esc(rs(due))}</b></div></div><p class="hint" style="margin:0 14px">Your margin on these pieces: ${esc(rs(profit))}. Pieces started ${S.period==='all'?'at any time':'this month'}. Clothes are below.</p>`;
+}
+
 /* ---------- help ---------- */
 function showHelp(){sheet(`<h2>How to use Design Book</h2><ol class="guide">
 <li><b>New client:</b> tap the yellow + button and type the name.</li>
@@ -728,6 +1161,7 @@ function showHelp(){sheet(`<h2>How to use Design Book</h2><ol class="guide">
 <li><b>Sizes:</b> tap Sizes, fill in the inches and tap Save sizes. Next time it fills in the old sizes for you.</li>
 <li><b>Money:</b> type it like a message, for example lace 450 or got 5000 advance. Or tap Receipt, take a photo of the bill, type the amount and tap Save.</li>
 <li><b>Send to tailor:</b> tap a picture, then Send to tailor, then choose WhatsApp. If WhatsApp does not show, tap More in the list.</li>
+<li class="jw-only"${jewelOk?'':' hidden'}><b>Jewellery:</b> open the Jewellery tab, tap the yellow +, pick the client and name the piece. Fill each part as it happens: the gold given to the karigar, the stones, the weights when it comes back, the costs. The app works out pure gold, the karigar's balance, the price and the bill. Tap Send bill on WhatsApp.</li>
 <li><b>Totals:</b> the Money tab shows what you spent, received and earned for each client.</li>
 </ol><p class="hint">It works without internet too. Everything backs up by itself when you are online. The cloud button at the top shows if anything is waiting.</p><div class="sact"><button class="big" data-x>Got it</button></div>`,b=>b.querySelector('[data-x]').onclick=closeSheet)}
 $('#help').onclick=showHelp;
@@ -738,7 +1172,7 @@ function setStatus(t){status.textContent=t||'';status.hidden=!t}
 $('#cloud').onclick=cloudSheet;
 let userEmail='';
 async function loadLocal(){
-  const m={clients:{},entries:{},fabrics:{}};
+  const m={clients:{},entries:{},fabrics:{},pieces:{},gold:{},jset:{}};
   for(const [,v] of await iall('items'))if(!v.deleted&&m[v.col])m[v.col][v.id]={...v.data,id:v.id};
   Object.assign(S,m);render();
 }
@@ -748,11 +1182,12 @@ function showLogin(){
     const {data,error}=await sb.auth.signInWithPassword({email:f.elements.email.value.trim(),password:f.elements.pw.value});
     if(error){msg.textContent=navigator.onLine?'That email or password did not work. Check them and try again.':'No internet. Connect to Wi-Fi and try again.';return}
     localStorage.setItem('db-signed-in','1');userEmail=data.user&&data.user.email||'';signedIn=true;
-    $('#vLogin').hidden=true;msg.textContent='';toast('Signed in. Getting your work…');sync();};
+    $('#vLogin').hidden=true;msg.textContent='';toast('Signed in. Getting your work…');sync();checkJewel();};
 }
 (async()=>{
   try{idb=await idbOpen()}catch(_){setStatus('This browser cannot save. Open Design Book from the home-screen icon.');return}
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(_){}
+  applyJewelAccess();
   await loadLocal();
   if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
   if(!CLOUD){setStatus('Saved on this device only. Backup is not set up yet.');return}
@@ -760,7 +1195,7 @@ function showLogin(){
   sb=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
   const {data}=await sb.auth.getSession().catch(()=>({data:{}}));
   const sess=data&&data.session;
-  if(sess){signedIn=true;userEmail=sess.user&&sess.user.email||'';sync()}
+  if(sess){signedIn=true;userEmail=sess.user&&sess.user.email||'';sync();checkJewel()}
   else if(localStorage.getItem('db-signed-in')){signedIn=false;syncErr='signin';showSync();showLogin()}
   else showLogin();
   sb.auth.onAuthStateChange((ev,s2)=>{if(s2){signedIn=true;userEmail=s2.user&&s2.user.email||userEmail}});
