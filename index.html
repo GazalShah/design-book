@@ -182,7 +182,7 @@ label.f .u input{border:0;background:none;flex:1;height:48px}
 .payr{display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px dotted var(--line)}.payr b{flex:1}
 .kcard{background:var(--panel);border:1px solid var(--line);border-radius:14px;margin:10px 12px;padding:10px 14px}
 .kh{display:flex;align-items:baseline;gap:8px}.kh b:first-child{flex:1;font-size:18px}.kh span{color:var(--mute);font-size:14px}.kb{font-size:20px}
-.kl{display:flex;gap:10px;width:100%;padding:8px 0;border-top:1px dotted var(--line);text-align:left}.kl span:first-child{color:var(--mute);font-size:14px;min-width:70px}.kl .t{flex:1}
+.kl{display:flex;gap:10px;width:100%;padding:8px 0;border-top:1px dotted var(--line);text-align:left}.kl span:first-child{color:var(--mute);font-size:14px;min-width:70px}.kl .t{flex:1}.kl span.t:first-child{color:inherit;font-size:inherit;min-width:0}
 .card.jw{display:flex;gap:10px;align-items:center;border-left:6px solid var(--tape)}
 .card.jw .t{flex:1}.card.jw b{display:block;font-size:18px}
 [hidden]{display:none!important}
@@ -850,7 +850,7 @@ const touchOf=v=>{const n=num(v);if(n===null||n<=0)return null;if(n<=1)return n;
 const pctOf=v=>{const n=num(v);return n===null?null:n/100};
 const r3=x=>x===null?null:Math.round(x*1000)/1000;
 function calcLot(l){
-  const o={from:l.from||'client'};
+  const o={from:l.from||'client',where:l.where==='mom'?'mom':'karigar'};
   o.hall=touchOf(l.hall)??KARATS[l.karat]??null;
   o.tested=touchOf(l.tested);
   o.touch=o.tested??o.hall;                     /* the tested touch wins; hallmark only until it is tested */
@@ -870,7 +870,7 @@ function calcPiece(p){
   const sum=f=>o.lots.filter(f).reduce((a,l)=>a+(l.pure||0),0);
   o.anyPure=o.lots.some(l=>l.pure!==null);
   o.pureIn=o.anyPure?sum(()=>true):null;
-  o.clientPure=sum(l=>l.from==='client');o.boughtPure=sum(l=>l.from==='bought');o.heldPure=sum(l=>l.from==='held');
+  o.clientPure=sum(l=>l.from==='client');o.momPure=sum(l=>l.where==='mom'&&l.from!=='held');o.boughtPure=sum(l=>l.from==='bought');o.heldPure=sum(l=>l.from==='held');
   o.boughtCost=o.lots.filter(l=>l.from==='bought').reduce((a,l)=>a+(l.cost||0),0);
   o.buyTouch=(o.lots.find(l=>l.touch!==null)||{}).touch??null;
   /* purity of the piece */
@@ -889,8 +889,9 @@ function calcPiece(p){
   o.checkCt=o.check!==null?o.check/0.2:null;
   o.purePiece=N!==null&&o.touchUsed!==null?N*o.touchUsed:null;
   o.metalLeft=o.maxMetal!==null&&N!==null?r3(o.maxMetal-N):null;
-  /* gold balance with the karigar, in pure gold. Gold he already held is not handed over again. */
-  o.handed=o.clientPure+o.boughtPure;
+  /* gold balance with the karigar, in pure gold. Only gold actually with him counts: not gold still with Mom,
+     and not gold he already held (old choice), which was not handed over again. */
+  o.handed=sum(l=>l.where!=='mom'&&(l.from==='client'||l.from==='bought'));
   const eW=num(p.elseWeight),eT=touchOf(p.elseTouch)??o.buyTouch;
   o.elsePure=eW!==null&&eT!==null?eW*eT:0;
   const lp=pctOf(p.lossPct);o.loss=lp!==null?(o.pureIn||o.purePiece||0)*lp:0;
@@ -907,6 +908,9 @@ function calcPiece(p){
   const pp=o.purePiece||0;
   o.clientUsed=Math.min(o.clientPure,pp);
   o.clientLeft=r3(o.clientPure-o.clientUsed);
+  const rW=num(p.returnWeight);o.returnedPure=rW!==null?rW*(touchOf(p.returnTouch)??1):0;
+  /* the client's own gold still owed back to them: what did not go into the piece, less what was given back */
+  o.clientOwed=o.clientPure>0&&o.purePiece!==null?r3(Math.max(0,o.clientLeft-o.returnedPure)):null;
   const afterHeld=Math.max(0,pp-o.clientUsed-o.heldPure);
   o.boughtUsed=Math.min(o.boughtPure,afterHeld);
   o.extraNeeded=r3(Math.max(0,afterHeld-o.boughtPure));  /* gold in the piece that no lot covers */
@@ -947,7 +951,9 @@ function nextInvoice(pieces,d){const fy=fyOf(d);let n=0;for(const p of pieces){c
 
 /* ---------- jewellery: pieces, karigar gold, bills (Mom only) ---------- */
 const STATUSES=['Design','With karigar','Ready','Delivered'];
-const FROM={client:"Client's gold",bought:'Bought',held:"Karigar's leftover"};
+const FROM={client:"Client's gold",bought:'Bought'};
+const FROM_OLD={held:"Karigar's leftover (old choice)"};   /* no longer offered; shown only on a lot that already has it */
+const WHERE=[['karigar','With the karigar'],['mom','With Mom']];
 const g3=x=>x===null||x===undefined||!isFinite(x)?'–':(Math.round(x*1000)/1000).toFixed(3)+' g';
 const pc=x=>x===null||x===undefined?'–':(Math.round(x*1000)/10).toString().replace(/\.0$/,'')+'%';
 const jsetOf=()=>S.jset.biz||{};
@@ -969,13 +975,27 @@ const pieceThumb=p=>(p.after&&p.after[0])||(p.before&&p.before[0])||null;
 function pieceLine(p){const o=calcPiece(p);return[p.status||'Design',o.price?rs(o.bill.total):'',o.price&&o.due>0?'due '+rs(o.due):o.price&&o.paid?'paid':''].filter(Boolean).join(' · ')}
 
 /* --- Jewellery tab --- */
+/* what is still owed: money to collect, and gold to give or get back */
+function jewelSummary(){
+  const money=[],back=[],noPrice=[];let due=0;
+  for(const p of Object.values(S.pieces)){const o=calcPiece(p),c=(S.clients[p.clientId]||{}).name||'Client removed';
+    if(o.price&&o.due>0.5){money.push({p,c,v:o.due});due+=o.due}else if(!o.price&&p.status!=='Design')noPrice.push(p);
+    if(o.clientOwed>0.005)back.push({p,what:`${c} · ${p.name||'Piece'}`,txt:`${g3(o.clientOwed)} pure of the client's gold to give back`})}
+  const K=karigarBooks();
+  for(const [n,b] of Object.entries(K))if(b.bal>0.005)back.push({what:n==='Karigar (no name)'?'Karigar (name not filled in)':n,txt:`holds ${g3(b.bal)} pure, to come back or be used`});
+  const row=(x,v,cls)=>`<button class="kl" ${x.p?`data-p="${esc(x.p.id)}"`:'data-kar'}><span class="t">${esc(x.what)}</span><b class="${cls||''}">${v}</b></button>`;
+  const m1=money.length?money.sort((a,b)=>b.v-a.v).map(x=>row({p:x.p,what:`${x.c} · ${x.p.name||'Piece'}`},rs(x.v),'neg')).join('')+`<div class="rl big"><span>All money to collect</span><b class="neg">${rs(due)}</b></div>`:`<p class="ok">Nothing to collect${noPrice.length?'':' right now'}.</p>`;
+  const m2=back.length?back.map(x=>row(x,esc(x.txt))).join(''):'<p class="ok">No gold owed back.</p>';
+  return`<div class="kcard"><div class="kh"><b>Money to collect</b></div>${m1}${noPrice.length?`<p class="hint">${noPrice.length} piece${noPrice.length>1?'s have':' has'} no price yet: ${noPrice.map(p=>esc(p.name||'Piece')).join(', ')}.</p>`:''}</div><div class="kcard"><div class="kh"><b>Gold to give or get back</b></div>${m2}<p class="hint">Diamonds and stones are not tracked yet for who gave them, so they don't show here.</p></div>`;
+}
 function renderJewel(m){
   const seg=`<div class="seg" role="group" aria-label="Show"><button data-jv="pieces" aria-pressed="${S.jv!=='karigar'}">Pieces</button><button data-jv="karigar" aria-pressed="${S.jv==='karigar'}">Karigar gold</button></div>`;
   if(S.jv==='karigar'){m.innerHTML=seg+karigarHTML();bindKarigar(m)}
   else{
     const list=Object.values(S.pieces).sort((a,b)=>(b.at||0)-(a.at||0));
-    m.innerHTML=seg+(list.length?`<div>${list.map(p=>{const c=S.clients[p.clientId],t=pieceThumb(p);return`<button class="row" data-p="${esc(p.id)}">${t?`<img class="th" data-asset="${esc(t)}" src="${BLANK}" alt="">`:`<span class="th gem">${icon('gem')}</span>`}<span class="t"><b>${esc(p.name||'Piece')}</b><span>${esc((c?c.name:'Client removed')+' · '+pieceLine(p))}</span></span></button>`}).join('')}</div>`:`<div class="empty"><h2>Jewellery pieces will appear here</h2><p>For each piece: the gold, stones and weights, what it cost, the price and a bill to send on WhatsApp.</p><button class="big" id="firstP">${icon('plus')}Start a piece</button></div>`)+`<div class="acts"><button class="big alt" id="bizBtn">Name and address on bills</button>${list.length?'<button class="big alt" id="jCsv">Save jewellery as spreadsheet</button>':''}</div>`;
+    m.innerHTML=seg+(list.length?jewelSummary():'')+(list.length?`<div>${list.map(p=>{const c=S.clients[p.clientId],t=pieceThumb(p);return`<button class="row" data-p="${esc(p.id)}">${t?`<img class="th" data-asset="${esc(t)}" src="${BLANK}" alt="">`:`<span class="th gem">${icon('gem')}</span>`}<span class="t"><b>${esc(p.name||'Piece')}</b><span>${esc((c?c.name:'Client removed')+' · '+pieceLine(p))}</span></span></button>`}).join('')}</div>`:`<div class="empty"><h2>Jewellery pieces will appear here</h2><p>For each piece: the gold, stones and weights, what it cost, the price and a bill to send on WhatsApp.</p><button class="big" id="firstP">${icon('plus')}Start a piece</button></div>`)+`<div class="acts"><button class="big alt" id="bizBtn">Name and address on bills</button>${list.length?'<button class="big alt" id="jCsv">Save jewellery as spreadsheet</button>':''}</div>`;
     m.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>openPiece(b.dataset.p));
+    m.querySelectorAll('[data-kar]').forEach(b=>b.onclick=()=>{S.jv='karigar';renderJewel(m)});
     const f=m.querySelector('#firstP');if(f)f.onclick=()=>newPiece();
     m.querySelector('#bizBtn').onclick=bizForm;
     const cs=m.querySelector('#jCsv');if(cs)cs.onclick=()=>saveFile('design-book-jewellery.csv',new Blob([jewelCsv()],{type:'text/csv'}));
@@ -988,7 +1008,7 @@ function newPiece(cid){
     b.querySelector('[data-x]').onclick=closeSheet;
     b.querySelector('#np').onsubmit=ev=>{ev.preventDefault();const name=ev.target.elements.name.value.trim();if(!name)return;closeSheet();
       const id=uid(),last=Object.values(S.pieces).sort((a,b)=>(b.at||0)-(a.at||0))[0];
-      put('pieces',id,{name,clientId:c,at:Date.now(),date:new Date().toISOString().slice(0,10),status:'Design',karigar:last&&last.karigar||'',gold:[{from:'client'}],stones:[],pieceCount:'1'});
+      put('pieces',id,{name,clientId:c,at:Date.now(),date:new Date().toISOString().slice(0,10),status:'Design',karigar:last&&last.karigar||'',gold:[{from:'client',where:'karigar'}],stones:[],pieceCount:'1'});
       const cl=S.clients[c];put('clients',c,{...cl,last:Date.now(),lastText:'Jewellery: '+name});
       openPiece(id,'about')};
   });
@@ -1002,13 +1022,13 @@ function newPiece(cid){
 }
 
 /* --- one piece --- */
-let P=null,PO=null,pT=0;
+let P=null,PO=null,pT=0,pWas='';   /* pWas: the piece as last saved, so an unchanged piece is never rewritten */
 const open=new Set(['about']);
 function openPiece(id,step){
-  const p=S.pieces[id];if(!p)return;P=JSON.parse(JSON.stringify(p));if(step){open.clear();open.add(step)}
+  const p=S.pieces[id];if(!p)return;P=JSON.parse(JSON.stringify(p));pWas=JSON.stringify(P);if(step){open.clear();open.add(step)}
   $('#vPiece').hidden=false;drawPiece();$('#pMain').scrollTop=0;
 }
-function savePiece(){clearTimeout(pT);if(!P)return;const id=P.id;put('pieces',id,P)}
+function savePiece(){clearTimeout(pT);if(!P)return;const id=P.id;const now=JSON.stringify(P);if(now===pWas)return;pWas=now;put('pieces',id,JSON.parse(now))}   /* nothing changed: don't rewrite the row */
 function laterSave(){clearTimeout(pT);pT=setTimeout(savePiece,700)}
 function closePiece(){savePiece();P=null;$('#vPiece').hidden=true;render()}
 $('#pBack').onclick=closePiece;
@@ -1016,7 +1036,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 const getK=(o,k)=>k.split('.').reduce((a,x)=>a==null?a:a[x],o);
 function setK(o,k,v){const ks=k.split('.');let a=o;for(let i=0;i<ks.length-1;i++){if(a[ks[i]]==null)a[ks[i]]=/^\d+$/.test(ks[i+1])?[]:{};a=a[ks[i]]}a[ks[ks.length-1]]=v}
 const fld=(k,label,o={})=>`<label class="f${o.cls?' '+o.cls:''}"><span>${esc(label)}</span><span class="u"><input data-k="${k}" value="${esc(getK(P,k)??'')}" ${o.text?'autocomplete="off"':'inputmode="decimal" autocomplete="off"'} ${o.ph?`placeholder="${esc(o.ph)}"`:''} ${o.list?`list="${o.list}"`:''}>${o.unit?`<i>${esc(o.unit)}</i>`:''}</span></label>`;
-const pills=(k,opts,label)=>`<div class="f"><span class="fl">${esc(label)}</span><div class="pills">${opts.map(([v,t])=>`<button type="button" class="pill" data-pk="${k}" data-v="${esc(v)}" aria-pressed="${String(getK(P,k)??'')===v}">${esc(t)}</button>`).join('')}</div></div>`;
+const pills=(k,opts,label,def='')=>`<div class="f"><span class="fl">${esc(label)}</span><div class="pills">${opts.map(([v,t])=>`<button type="button" class="pill" data-pk="${k}" data-v="${esc(v)}" aria-pressed="${String(getK(P,k)||def)===v}">${esc(t)}</button>`).join('')}</div></div>`;
 const res=(id)=>`<div class="res" data-res="${id}"></div>`;
 const step=(id,title)=>`<details class="step" data-step="${id}" ${open.has(id)?'open':''}><summary><b>${esc(title)}</b><span class="ss" data-sum="${id}"></span></summary><div class="sb">`;
 function drawPiece(){
@@ -1028,13 +1048,13 @@ function drawPiece(){
   h+=step('about','The piece')+fld('name','What is it',{text:1})+pills('status',STATUSES.map(s=>[s,s]),'Where it is')+fld('karigar','Karigar',{text:1,list:'kgl'})+fld('date','Date started',{text:1,ph:'YYYY-MM-DD'})+`<label class="f"><span>What the client wants (size, look, stones, deadline)</span><textarea data-k="brief">${esc(P.brief||'')}</textarea></label></div></details>`;
   h+=step('photos','Photos')+`<div class="ph2">${['before','after'].map(s=>`<div><span class="fl">${s==='before'?'Design (before)':'Finished (after)'}</span><div class="phs">${(P[s]||[]).map((a,i)=>`<button class="phb" data-ph="${s}.${i}"><img data-asset="${esc(a)}" src="${BLANK}" alt=""></button>`).join('')}<button class="phb add" data-addph="${s}">${icon('cam')}<span>Add</span></button></div></div>`).join('')}</div></div></details>`;
   h+=step('gold','Gold given to the karigar');
-  (P.gold||[]).forEach((l,i)=>{h+=`<div class="lot"><div class="lh"><b>Gold ${i+1}</b>${(P.gold.length>1)?`<button type="button" class="lk" data-rmlot="${i}">Remove</button>`:''}</div>${pills(`gold.${i}.from`,Object.entries(FROM),'Whose gold')}${pills(`gold.${i}.karat`,K5,'Karat (from the hallmark)')}<div class="mgrid">${fld(`gold.${i}.weight`,'Weight',{unit:'g'})}${fld(`gold.${i}.tested`,'Tested touch',{unit:'%',ph:'e.g. 89.8'})}${l.from==='bought'?fld(`gold.${i}.cost`,'Total cost paid',{unit:'₹'}):''}${fld(`gold.${i}.hall`,'Hallmark touch, if not usual',{unit:'%',ph:l.karat&&KARATS[l.karat]?String(KARATS[l.karat]*100):''})}</div>${res('lot'+i)}</div>`});
+  (P.gold||[]).forEach((l,i)=>{h+=`<div class="lot"><div class="lh"><b>Gold ${i+1}</b>${(P.gold.length>1)?`<button type="button" class="lk" data-rmlot="${i}">Remove</button>`:''}</div>${pills(`gold.${i}.from`,Object.entries(FROM).concat(FROM_OLD[l.from]?[[l.from,FROM_OLD[l.from]]]:[]),'Whose gold')}${pills(`gold.${i}.where`,WHERE,'Where is it now','karigar')}${pills(`gold.${i}.karat`,K5,'Karat (from the hallmark)')}<div class="mgrid">${fld(`gold.${i}.weight`,'Weight',{unit:'g'})}${fld(`gold.${i}.tested`,'Tested touch',{unit:'%',ph:'e.g. 89.8'})}${l.from==='bought'?fld(`gold.${i}.cost`,'Total cost paid',{unit:'₹'}):''}${fld(`gold.${i}.hall`,'Hallmark touch, if not usual',{unit:'%',ph:l.karat&&KARATS[l.karat]?String(KARATS[l.karat]*100):''})}</div>${res('lot'+i)}</div>`});
   h+=`<button type="button" class="big alt sm" data-addlot>${icon('plus')}Add more gold</button><h3>The piece</h3>${pills('pieceKarat',K5,'Karat of the piece')}${fld('karigarTouch',"Touch the karigar works to, if different",{unit:'%',ph:'e.g. 60 for 14K'})}${res('purity')}</div></details>`;
   h+=step('stones','Diamonds and stones');
   (P.stones||[]).forEach((s,i)=>{h+=`<div class="lot"><div class="lh"><b>Stone ${i+1}</b><button type="button" class="lk" data-rmst="${i}">Remove</button></div><div class="mgrid">${fld(`stones.${i}.shape`,'Shape',{text:1,ph:'Round'})}${fld(`stones.${i}.ct`,'Carat',{unit:'ct'})}${fld(`stones.${i}.quality`,'Colour / clarity',{text:1})}${fld(`stones.${i}.rate`,'Rate per carat',{unit:'₹'})}${fld(`stones.${i}.cert`,'Certificate no.',{text:1})}</div>${pills(`stones.${i}.kind`,[['Natural','Natural'],['Lab-grown','Lab-grown']],'Natural or lab-grown')}${res('st'+i)}</div>`});
   h+=`<button type="button" class="big alt sm" data-addst>${icon('plus')}Add a stone</button>${res('stones')}</div></details>`;
   h+=step('weights','Weights when it comes back')+`<div class="mgrid">${fld('gross','Gross weight',{unit:'g'})}${fld('net','Net gold weight',{unit:'g'})}</div>${res('weights')}</div></details>`;
-  h+=step('karigar',"Karigar's gold balance")+`<p class="hint">All in pure gold. Fill only what applies.</p><div class="mgrid">${fld('elseWeight','Gold used for something else',{unit:'g'})}${fld('elseTouch','Its touch',{unit:'%',ph:'same as given'})}${fld('lossPct','Melting loss allowed',{unit:'%',ph:'e.g. 1'})}${fld('scrapWeight','Scrap he returned',{unit:'g'})}${fld('scrapTouch','Its touch',{unit:'%',ph:"piece's touch"})}${fld('holdsWeight','Gold he says he holds',{unit:'g'})}${fld('holdsTouch','Its touch',{unit:'%',ph:'100 (pure)'})}</div>${res('balance')}</div></details>`;
+  h+=step('karigar',"Karigar's gold balance")+`<p class="hint">All in pure gold. Fill only what applies.</p><div class="mgrid">${fld('elseWeight','Gold used for something else',{unit:'g'})}${fld('elseTouch','Its touch',{unit:'%',ph:'same as given'})}${fld('lossPct','Melting loss allowed',{unit:'%',ph:'e.g. 1'})}${fld('scrapWeight','Scrap he returned',{unit:'g'})}${fld('scrapTouch','Its touch',{unit:'%',ph:"piece's touch"})}${fld('holdsWeight','Gold he says he holds',{unit:'g'})}${fld('holdsTouch','Its touch',{unit:'%',ph:'100 (pure)'})}${fld('returnWeight',"Gold given back to the client",{unit:'g'})}${fld('returnTouch','Its touch',{unit:'%',ph:'100 (pure)'})}</div>${res('balance')}</div></details>`;
   h+=step('cost','Costs and price')+`<div class="mgrid">${fld('labour','Making / labour',{unit:'₹'})}${fld('findings','Screws, posts, backs',{unit:'₹'})}${fld('hallmarking','Hallmarking',{unit:'₹'})}${fld('certificates','Diamond certificates',{unit:'₹'})}${fld('packaging','Box and packaging',{unit:'₹'})}${fld('courier','Courier and insurance',{unit:'₹'})}${fld('other','Other',{unit:'₹'})}${fld('marginPct','Your margin',{unit:'%'})}</div>${res('cost')}</div></details>`;
   h+=step('pay','Payments from the client')+`${(P.payments||[]).map((x,i)=>`<div class="payr"><span>${esc(x.date||'')}</span><b>${esc(rs(num(x.amount)))}</b><span>${esc(x.how||'')}</span><button type="button" class="lk" data-rmpay="${i}">Remove</button></div>`).join('')}<button type="button" class="big alt sm" data-addpay>${icon('plus')}Add a payment</button>${res('pay')}</div></details>`;
   h+=step('bill','Bill for the client')+`<div class="mgrid">${fld('invoiceNo','Bill no.',{text:1})}${fld('billDate','Bill date',{text:1,ph:'YYYY-MM-DD'})}${fld('pieceCount','Pieces',{ph:'2 for a pair'})}${fld('huid','HUID numbers',{text:1})}</div>${fld('description','What to call it on the bill',{text:1,ph:P.name})}${fld('custAddress',"Client's address (optional)",{text:1})}
@@ -1045,9 +1065,9 @@ function drawPiece(){
 function bindPiece(m){
   m.querySelectorAll('details.step').forEach(d=>{d.querySelector('summary').addEventListener('click',()=>{d._tap=true});d.addEventListener('toggle',()=>{d.open?open.add(d.dataset.step):open.delete(d.dataset.step);const tap=d._tap;d._tap=false;if(d.open&&tap&&d.dataset.step==='bill'&&!P.invoiceNo){P.invoiceNo=nextInvoice(Object.values(S.pieces).filter(x=>x.id!==P.id),Date.now());P.billDate=new Date().toISOString().slice(0,10);m.querySelector('[data-k=invoiceNo]').value=P.invoiceNo;m.querySelector('[data-k=billDate]').value=P.billDate;laterSave()}})});
   m.querySelectorAll('[data-k]').forEach(n=>n.addEventListener('input',()=>{setK(P,n.dataset.k,n.value);if(n.dataset.k==='name')$('#pName').textContent=n.value||'Piece';refreshPiece();laterSave()}));
-  m.querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>{const k=b.dataset.pk,v=b.dataset.v;setK(P,k,getK(P,k)===v&&!/from$|status$/.test(k)?'':v);savePiece();keepScroll(drawPiece)});
+  m.querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>{const k=b.dataset.pk,v=b.dataset.v;setK(P,k,getK(P,k)===v&&!/from$|where$|status$/.test(k)?'':v);savePiece();keepScroll(drawPiece)});
   const on=(sel,fn)=>m.querySelectorAll(sel).forEach(b=>b.onclick=()=>fn(b));
-  on('[data-addlot]',()=>{(P.gold=P.gold||[]).push({from:'client'});savePiece();keepScroll(drawPiece)});
+  on('[data-addlot]',()=>{(P.gold=P.gold||[]).push({from:'client',where:'karigar'});savePiece();keepScroll(drawPiece)});
   on('[data-rmlot]',b=>ask('Remove this gold?','Remove',()=>{P.gold.splice(+b.dataset.rmlot,1);savePiece();keepScroll(drawPiece)},true));
   on('[data-addst]',()=>{(P.stones=P.stones||[]).push({});savePiece();keepScroll(drawPiece)});
   on('[data-rmst]',b=>ask('Remove this stone?','Remove',()=>{P.stones.splice(+b.dataset.rmst,1);savePiece();keepScroll(drawPiece)},true));
@@ -1077,8 +1097,8 @@ function refreshPiece(){
   R.purity=o.pureIn!==null?ln('All pure gold given',g3(o.pureIn))+(o.touchUsed?ln('Touch of the piece',pc(o.touchUsed))+ln('Most it can make',g3(o.maxMetal)):''):'';
   o.stones.forEach((s,i)=>{R['st'+i]=s.value!==null?ln('Value',rs(s.value)):''});
   R.stones=o.stoneCt?ln('All stones',(Math.round(o.stoneCt*100)/100)+' ct = '+g3(o.stoneG))+ln('Stone value',rs(o.stoneValue)):'';
-  R.weights=(o.stoneCt?ln('Stones weigh',g3(o.stoneG)):'')+(o.check===null?'':o.checkOk?ok('Weights match: gross = gold + stones.'):bad(`Gross is not gold plus stones. The gap is ${g3(o.check)} (${(Math.round(o.checkCt*100)/100)} ct): a typo, or a stone not listed?`))+(o.purePiece!==null?ln('Pure gold in the piece',g3(o.purePiece)):'')+(o.metalLeft!==null?ln('Gold not used, at the piece\'s touch',g3(o.metalLeft)):'')+(o.clientPure&&o.purePiece!==null?ln("Client's gold not in the piece",g3(o.clientLeft)+' pure'):'')+(o.extraNeeded>0?bad(`The piece has ${g3(o.extraNeeded)} more pure gold than was given. Check the gold or the weights.`):'');
-  R.balance=o.shouldHold!==null?ln('He should still hold',g3(o.shouldHold)+' pure')+(o.diff===null?'':o.diffOk?ok('What he holds matches.'):bad(`He holds ${g3(Math.abs(o.diff))} pure ${o.diff<0?'less':'more'} than expected.`))+(o.impliedElse!==null?`<p class="hint">If that gold went into another piece, it would weigh about ${g3(o.impliedElseAtTouch)} at ${pc(o.buyTouch)}.</p>`:''):'<p class="hint">Works out once the gold given and the net weight are in.</p>';
+  R.weights=(o.stoneCt?ln('Stones weigh',g3(o.stoneG)):'')+(o.check===null?'':o.checkOk?ok('Weights match: gross = gold + stones.'):bad(`Gross is not gold plus stones. The gap is ${g3(o.check)} (${(Math.round(o.checkCt*100)/100)} ct): a typo, or a stone not listed?`))+(o.purePiece!==null?ln('Pure gold in the piece',g3(o.purePiece)):'')+(o.metalLeft!==null?ln('Gold not used, at the piece\'s touch',g3(o.metalLeft)):'')+(o.clientPure&&o.purePiece!==null?ln("Client's gold not in the piece",g3(o.clientLeft)+' pure')+(o.returnedPure?ln('Given back to the client',g3(o.returnedPure)+' pure')+ln('Still to give back',g3(o.clientOwed)+' pure'):''):'')+(o.extraNeeded>0?bad(`The piece has ${g3(o.extraNeeded)} more pure gold than was given. Check the gold or the weights.`):'');
+  R.balance=(o.momPure?`<p class="hint">${g3(o.momPure)} pure of this piece's gold is still with Mom, so it is not counted here.${o.shouldHold!==null&&o.shouldHold<-0.02?' The piece uses more gold than he was given: once Mom hands it over, mark it "With the karigar".':''}</p>`:'')+(o.shouldHold!==null?ln('He should still hold',g3(o.shouldHold)+' pure')+(o.diff===null?'':o.diffOk?ok('What he holds matches.'):bad(`He holds ${g3(Math.abs(o.diff))} pure ${o.diff<0?'less':'more'} than expected.`))+(o.impliedElse!==null?`<p class="hint">If that gold went into another piece, it would weigh about ${g3(o.impliedElseAtTouch)} at ${pc(o.buyTouch)}.</p>`:''):'<p class="hint">Works out once the gold given and the net weight are in.</p>');
   R.cost=(o.goldCost?ln('Bought gold in the piece',rs(o.goldCost)):'')+(o.boughtLeftCost>0.5?`<p class="hint">Bought gold not used is worth ${rs(o.boughtLeftCost)}. It stays as your gold with the karigar.</p>`:'')+ln('Stones',rs(o.stoneValue))+ln('Making and other costs',rs(o.extrasTotal))+ln('<b>Total cost</b>',rs(o.totalCost))+ln('Your margin',rs(o.margin))+`<div class="rl big"><span>Price to the client</span><b>${rs(o.price)}</b></div>`+(o.panCheck?bad('₹2 lakh or more: take UPI or bank transfer, not cash, and note the client\'s PAN.'):'');
   R.pay=o.price?ln('Price',rs(o.bill.total))+ln('Paid',rs(o.paid))+`<div class="rl big"><span>${o.due>=0?'Still due':'Paid extra'}</span><b class="${o.due>0?'neg':'pos'}">${rs(Math.abs(o.due))}</b></div>`:'';
   R.strip=`<div><span>Price</span><b>${o.price?rs(o.bill.total):'–'}</b></div><div><span>Paid</span><b class="pos">${rs(o.paid)}</b></div><div><span>Due</span><b class="${o.due>0?'neg':''}">${o.price?rs(Math.max(0,o.due)):'–'}</b></div>`;
@@ -1170,14 +1190,32 @@ function karigarBooks(){
   const K={};const k=n=>K[n||'Karigar (no name)']||(K[n||'Karigar (no name)']={lines:[],bal:0,checks:[]});
   for(const p of Object.values(S.pieces)){const o=calcPiece(p);if(o.shouldHold===null)continue;const b=k(p.karigar);b.lines.push({at:p.at,what:p.name||'Piece',pure:o.shouldHold,piece:p.id});b.bal+=o.shouldHold}
   for(const g of Object.values(S.gold)){const b=k(g.karigar);const pure=(num(g.weight)||0)*(touchOf(g.touch)??1);
+    if(g.kind==='mom')continue;   /* Mom's own gold: counted in goldTally, not the karigar's */
     if(g.kind==='check'){b.checks.push({at:g.at,pure,id:g.id});continue}
     const v=g.kind==='back'?-pure:pure;b.lines.push({at:g.at,what:(g.kind==='back'?'Got back':'Gave')+(g.note?': '+g.note:''),pure:v,id:g.id});b.bal+=v}
   for(const b of Object.values(K)){b.lines.sort((x,y)=>(y.at||0)-(x.at||0));b.checks.sort((x,y)=>(y.at||0)-(x.at||0));b.bal=Math.round(b.bal*1000)/1000}
   return K;
 }
+/* where all the gold is, in pure gold: with the karigar(s), and with Mom.
+   Mom's gold = piece gold marked "With Mom" + gold she got (her own lines) + gold the karigar gave back
+   − gold she gave the karigar − gold she gave back to clients (written on each piece). */
+function goldTally(K){
+  const kar=Object.values(K).reduce((a,b)=>a+b.bal,0);
+  const lines=[];let mom=0;
+  for(const p of Object.values(S.pieces)){const o=calcPiece(p);mom-=o.returnedPure;if(o.momPure>0){mom+=o.momPure;lines.push({at:p.at,what:(p.name||'Piece')+((S.clients[p.clientId]||{}).name?' ('+S.clients[p.clientId].name+')':''),pure:o.momPure,piece:p.id})}}
+  for(const g of Object.values(S.gold)){const pure=(num(g.weight)||0)*(touchOf(g.touch)??1);
+    const v={mom:pure,back:pure,gave:-pure}[g.kind];if(v===undefined)continue;mom+=v;
+    if(g.kind==='mom')lines.push({at:g.at,what:'Got gold'+(g.note?': '+g.note:''),pure:v,id:g.id})}
+  lines.sort((x,y)=>(y.at||0)-(x.at||0));
+  return{kar:Math.round(kar*1000)/1000,mom:Math.round(mom*1000)/1000,lines};
+}
 function karigarHTML(){
-  const K=karigarBooks(),names=Object.keys(K);
-  const top=`<div class="acts"><button class="big alt" data-gk="gave">${icon('plus')}Gave gold</button><button class="big alt" data-gk="back">Got gold back</button><button class="big alt" data-gk="check">Check what he holds</button></div>`;
+  const K=karigarBooks(),names=Object.keys(K),T=goldTally(K);
+  const line=l=>`<button class="kl" ${l.piece?`data-op="${esc(l.piece)}"`:`data-og="${esc(l.id)}"`}><span>${esc(dayLabel(l.at||Date.now()))}</span><span class="t">${esc(l.what)}</span><b class="${l.pure<0?'neg':''}">${l.pure>0?'+':l.pure<0?'−':''}${g3(Math.abs(l.pure))}</b></button>`;
+  const tally=`<div class="kcard"><div class="kh"><b>Where the gold is</b><span>pure</span></div><div class="rl"><span>With the karigar${names.length>1?'s':''}</span><b>${g3(T.kar)}</b></div><div class="rl"><span>With Mom</span><b class="${T.mom<0?'neg':''}">${g3(T.mom)}</b></div><div class="rl big"><span>All gold</span><b>${g3(T.kar+T.mom)}</b></div>${T.mom<-0.005?'<p class="warn">Mom shows less than zero: some gold she gave out was never written in as hers. Add it with "Gold Mom got".</p>':''}</div>`;
+  const acts=`<div class="acts"><button class="big alt" data-gk="gave">${icon('plus')}Gave gold to karigar</button><button class="big alt" data-gk="back">Got gold back</button><button class="big alt" data-gk="check">Check what he holds</button><button class="big alt" data-gk="mom">${icon('plus')}Gold Mom got</button></div>`;
+  const momCard=T.lines.length?`<div class="kcard"><div class="kh"><b>With Mom</b><span>holds</span><b class="kb">${g3(T.mom)} pure</b></div>${T.lines.map(line).join('')}</div>`:'';
+  const top=tally+acts+momCard;
   if(!names.length)return top+`<p class="empty">Once a piece has its gold and net weight, the karigar's gold balance shows here, in pure gold.</p>`;
   return top+names.map(n=>{const b=K[n],ch=b.checks[0];const d=ch?Math.round((ch.pure-b.bal)*1000)/1000:null;
     return`<div class="kcard"><div class="kh"><b>${esc(n)}</b><span>should hold</span><b class="kb">${g3(b.bal)} pure</b></div>${ch?`<p class="${Math.abs(d)<=0.02?'ok':'warn'}">On ${esc(dayLabel(ch.at))} he said ${g3(ch.pure)} pure. ${Math.abs(d)<=0.02?'That matches.':`That is ${g3(Math.abs(d))} ${d<0?'less':'more'} than now expected.`}</p>`:''}${b.lines.map(l=>`<button class="kl" ${l.piece?`data-op="${esc(l.piece)}"`:`data-og="${esc(l.id)}"`}><span>${esc(dayLabel(l.at||Date.now()))}</span><span class="t">${esc(l.what)}</span><b class="${l.pure<0?'neg':''}">${l.pure>0?'+':l.pure<0?'−':''}${g3(Math.abs(l.pure))}</b></button>`).join('')}</div>`}).join('');
@@ -1189,10 +1227,11 @@ function bindKarigar(m){
 }
 function goldForm(kind){
   const names=Object.keys(karigarBooks()).filter(n=>n!=='Karigar (no name)');
-  const t={gave:'Gave gold to the karigar',back:'Got gold back from the karigar',check:'What the karigar says he holds'}[kind];
-  sheet(`<h2>${t}</h2><form id="gf"><label class="f"><span>Karigar</span><input name="karigar" list="kgn" autocomplete="off" value="${esc(names[0]||'')}"><datalist id="kgn">${names.map(n=>`<option value="${esc(n)}">`).join('')}</datalist></label><div class="mgrid"><label class="f"><span>Weight (g)</span><input name="weight" inputmode="decimal" required autocomplete="off"></label><label class="f"><span>Touch (%)</span><input name="touch" inputmode="decimal" autocomplete="off" placeholder="100 if pure"></label></div><label class="f"><span>Note</span><input name="note" autocomplete="off" placeholder="${kind==='back'?'e.g. scrap, leftover':'e.g. for the bangles'}"></label><div class="sact"><button type="button" class="big alt" data-x>Cancel</button><button class="big">Save</button></div></form>`,b=>{
+  const t={gave:'Gave gold to the karigar',back:'Got gold back from the karigar',check:'What the karigar says he holds',mom:'Gold Mom got and holds'}[kind];
+  const mine=kind==='mom';
+  sheet(`<h2>${t}</h2><form id="gf"><label class="f"${mine?' hidden':''}><span>Karigar</span><input name="karigar" list="kgn" autocomplete="off" value="${esc(names[0]||'')}"><datalist id="kgn">${names.map(n=>`<option value="${esc(n)}">`).join('')}</datalist></label><div class="mgrid"><label class="f"><span>Weight (g)</span><input name="weight" inputmode="decimal" required autocomplete="off"></label><label class="f"><span>Touch (%)</span><input name="touch" inputmode="decimal" autocomplete="off" placeholder="100 if pure"></label></div><label class="f"><span>Note</span><input name="note" autocomplete="off" placeholder="${{back:'e.g. scrap, leftover',mom:"e.g. Poojan's gold"}[kind]||'e.g. for the bangles'}"></label><div class="sact"><button type="button" class="big alt" data-x>Cancel</button><button class="big">Save</button></div></form>`,b=>{
     b.querySelector('[data-x]').onclick=closeSheet;
-    b.querySelector('#gf').onsubmit=ev=>{ev.preventDefault();const f=ev.target;if(num(f.elements.weight.value)===null)return;const id=uid();put('gold',id,{kind,karigar:f.elements.karigar.value.trim(),weight:f.elements.weight.value,touch:f.elements.touch.value,note:f.elements.note.value.trim(),at:Date.now()});closeSheet()};
+    b.querySelector('#gf').onsubmit=ev=>{ev.preventDefault();const f=ev.target;if(num(f.elements.weight.value)===null)return;const id=uid();put('gold',id,{kind,karigar:mine?'':f.elements.karigar.value.trim(),weight:f.elements.weight.value,touch:f.elements.touch.value,note:f.elements.note.value.trim(),at:Date.now()});closeSheet()};
   });
 }
 /* spreadsheet of every piece, for the accounts */
